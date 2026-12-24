@@ -90,9 +90,6 @@ function New-ReleaseZip {
                 $bytes = Get-Bytes $Entries[$name]
                 $entry = $zip.CreateEntry($name, [IO.Compression.CompressionLevel]::Optimal)
                 $entry.LastWriteTime = $fixedTime
-                # Unix permissions, so that unzip keeps setup.sh runnable.
-                $mode = if ($name.EndsWith('.sh')) { 0x81ED } else { 0x81A4 }
-                $entry.ExternalAttributes = $mode -shl 16
                 $output = $entry.Open()
                 try { $output.Write($bytes, 0, $bytes.Length) } finally { $output.Dispose() }
             }
