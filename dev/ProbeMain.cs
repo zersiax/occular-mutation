@@ -7,12 +7,12 @@ internal static class ProbeMain
     {
         try
         {
-            Console.WriteLine("Speech check submitted to " + QudAccess.SpeechProbe.Run(AppDomain.CurrentDomain.BaseDirectory));
+            Console.WriteLine("Speech check submitted to " + OccularMutation.SpeechProbe.Run(AppDomain.CurrentDomain.BaseDirectory));
             return 0;
         }
         catch (Exception error)
         {
-            Console.Error.WriteLine("Qud Access speech check failed: " + error.Message);
+            Console.Error.WriteLine("Occular Mutation speech check failed: " + error.Message);
             return 1;
         }
     }

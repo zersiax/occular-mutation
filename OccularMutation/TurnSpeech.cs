@@ -5,9 +5,9 @@ using XRL.Core;
 using XRL.UI;
 using XRL.World;
 using XRL.World.Capabilities;
-using static QudAccess.SpokenText;
+using static OccularMutation.SpokenText;
 
-namespace QudAccess
+namespace OccularMutation
 {
     [HasModSensitiveStaticCache]
     internal static class TurnSpeech
@@ -109,8 +109,8 @@ namespace QudAccess
             if (where == null && here == null && health == null && guidance == null && changes == null && sighted == null) return;
             var manager = GameManager.Instance;
             // Keep alerts separate so rapid travel cannot overwrite a health warning or a sighting.
-            string channel = health != null ? "QudAccess.Health" : newZone ? "QudAccess.Zone" : sighted != null ? "QudAccess.Sighting"
-                : changes != null ? "QudAccess.Effects" : "QudAccess.Step";
+            string channel = health != null ? "OccularMutation.Health" : newZone ? "OccularMutation.Zone" : sighted != null ? "OccularMutation.Sighting"
+                : changes != null ? "OccularMutation.Effects" : "OccularMutation.Step";
             manager?.uiQueue?.queueSingletonTask(channel, () =>
             {
                 if (manager.CurrentGameView == Options.StageViewID && player == The.Player && cell.ParentZone == The.PlayerCell?.ParentZone)
@@ -118,7 +118,7 @@ namespace QudAccess
             }, OverwritePrevious: true);
         }
 
-        internal const string SightingsOption = "OptionQudAccessSightings";
+        internal const string SightingsOption = "OptionOccularMutationSightings";
         private static HashSet<GameObject> lastSeen = new HashSet<GameObject>();
 
         // Creatures that came into view since the last turn. Qud names a creature itself when it

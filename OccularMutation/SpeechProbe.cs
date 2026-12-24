@@ -7,7 +7,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
 
-namespace QudAccess
+namespace OccularMutation
 {
     // The game retains one session on the UI thread. The standalone probe uses it once.
     // Prism is opened from the mod's Native folder, prism.dll on Windows and libprism.so on Linux, and its functions are
@@ -15,7 +15,7 @@ namespace QudAccess
     public sealed class SpeechProbe : IDisposable
     {
         private const int AlreadyInitialized = 15; // PrismError in prism.h 0.17.3 and 0.18.4
-        public const string TestPhrase = "Qud Access speech check. Live and drink.";
+        public const string TestPhrase = "Occular Mutation speech check. Live and drink.";
 
         // Prism 0.18 added the last field. Prism 0.17.3, used on Windows, fills and reads only the fields before it.
         [StructLayout(LayoutKind.Sequential)]

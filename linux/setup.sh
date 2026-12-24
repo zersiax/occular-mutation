@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Qud Access setup for Linux. Run it from the folder you extracted it to:  bash setup.sh
+# Occular Mutation setup for Linux. Run it from the folder you extracted it to:  bash setup.sh
 #
 # Installs the mod into the Linux version of Caves of Qud from Steam and turns on Qud's "Allow scripting mods" option,
 # which the mod needs. Speech goes through the Prism library in the mod's Native folder. It speaks through Orca 49 or
@@ -8,8 +8,8 @@ set -euo pipefail
 
 app_id=333640
 here=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
-source_dir="$here/QudAccess"
-mod_rel="CoQ_Data/StreamingAssets/Mods/QudAccess"
+source_dir="$here/OccularMutation"
+mod_rel="CoQ_Data/StreamingAssets/Mods/OccularMutation"
 
 usage() {
     cat <<'EOF'
@@ -17,7 +17,7 @@ Usage: bash setup.sh [--game-dir DIR] [--uninstall] [--no-speech-test]
 
   --game-dir DIR     the Caves of Qud folder, the one that contains CoQ.x86_64
                      (default: found in your Steam libraries)
-  --uninstall        remove Qud Access from the game; Qud's options are left as they are
+  --uninstall        remove Occular Mutation from the game; Qud's options are left as they are
   --no-speech-test   don't send a test sentence to your screen reader at the end
 EOF
 }
@@ -87,7 +87,7 @@ fi
 
 if [ ! -f "$game_dir/CoQ.x86_64" ]; then
     if [ -f "$game_dir/CoQ.exe" ]; then
-        die "Steam installed the Windows version of Caves of Qud in $game_dir, which runs through Proton. Qud Access needs the Linux version. In Steam, open the game's Properties, choose Compatibility, and turn off \"Force the use of a specific Steam Play compatibility tool\". Steam then downloads the Linux version. Run this setup again when it has finished."
+        die "Steam installed the Windows version of Caves of Qud in $game_dir, which runs through Proton. Occular Mutation needs the Linux version. In Steam, open the game's Properties, choose Compatibility, and turn off \"Force the use of a specific Steam Play compatibility tool\". Steam then downloads the Linux version. Run this setup again when it has finished."
     fi
     die "$game_dir doesn't contain CoQ.x86_64, the Linux version of Caves of Qud. Give the right folder with --game-dir."
 fi
@@ -98,23 +98,36 @@ if pgrep -f 'CoQ\.x86_64' >/dev/null 2>&1; then
 fi
 
 target="$game_dir/$mod_rel"
-case $target in "$game_dir/CoQ_Data/StreamingAssets/Mods/QudAccess") ;; *) die "unexpected install folder $target" ;; esac
+case $target in "$game_dir/CoQ_Data/StreamingAssets/Mods/OccularMutation") ;; *) die "unexpected install folder $target" ;; esac
 if [ -L "$target" ] || [ -L "$game_dir/CoQ_Data/StreamingAssets/Mods" ]; then
     die "$target is a symbolic link. Remove it by hand first."
 fi
 
+# Up to version 0.7.5 the mod was called Qud Access. Its ID differs, so Qud would load a copy under that name as a second mod.
+former="$game_dir/CoQ_Data/StreamingAssets/Mods/QudAccess"
+is_former_copy() {
+    [ -d "$1" ] && [ ! -L "$1" ] && grep -q '"ID"[[:space:]]*:[[:space:]]*"QudAccess"' "$1/manifest.json" 2>/dev/null
+}
+remove_former_copy() {
+    if is_former_copy "$former"; then
+        rm -rf -- "$former"
+        say "Removed Qud Access, the earlier name of this mod, from the game folder."
+    fi
+}
+
 if [ "$uninstall" = 1 ]; then
-    if [ -d "$target" ]; then
+    if [ -d "$target" ] || is_former_copy "$former"; then
         rm -rf -- "$target"
-        say "Qud Access is removed from $game_dir. Qud's Allow scripting mods option was left as it was."
+        remove_former_copy
+        say "Occular Mutation is removed from $game_dir. Qud's Allow scripting mods option was left as it was."
     else
-        say "Qud Access isn't installed in $game_dir. Nothing was changed."
+        say "Occular Mutation isn't installed in $game_dir. Nothing was changed."
     fi
     exit 0
 fi
 
 [ -f "$source_dir/manifest.json" ] && [ -f "$source_dir/Native/libprism.so" ] ||
-    die "the QudAccess folder with the mod's files isn't next to setup.sh. Extract the whole download, then run setup.sh from there."
+    die "the OccularMutation folder with the mod's files isn't next to setup.sh. Extract the whole download, then run setup.sh from there."
 version=$(sed -n 's/.*"Version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$source_dir/manifest.json" | head -n 1) || true
 
 # The new copy is put beside the old one first, so that an interrupted setup leaves a working game.
@@ -127,7 +140,8 @@ if [ -d "$target" ]; then mv -- "$target" "$old"; fi
 mv -- "$staging" "$target"
 trap - EXIT
 rm -rf -- "$old"
-say "Installed Qud Access $version into $target."
+say "Installed Occular Mutation $version into $target."
+remove_former_copy
 
 # Unity keeps Qud's options in ~/.config, inside the Flatpak's own folder for the Flatpak version of Steam.
 if [ "$flatpak" = 1 ]; then
@@ -153,7 +167,7 @@ if os.path.exists(path):
 if values.get("OptionAllowCSMods") == "Yes" and values.get("OptionEnableMods", "Yes") == "Yes":
     print("Allow scripting mods was already on.")
     sys.exit(0)
-backup = path + ".before-qudaccess"
+backup = path + ".before-occularmutation"
 if os.path.exists(path) and not os.path.exists(backup):
     shutil.copy2(path, backup)
 values["OptionEnableMods"] = "Yes"
@@ -175,6 +189,13 @@ else
     die "Python 3 is needed to change $options without losing your other options. Install python3, then run setup again."
 fi
 
+# A copy in the player's own Mods folders under the former name would load as a second mod.
+for copy in "$data/Mods/QudAccess" "$data/Local/Mods/QudAccess"; do
+    if [ -d "$copy" ]; then
+        say "Delete $copy, an old copy of Qud Access, the earlier name of this mod. While it's there, the game loads it as well and speaks everything twice."
+    fi
+done
+
 # What will speak. Prism picks the first of these that works when the game starts.
 lib="$target/Native/libprism.so"
 reader=''
@@ -189,9 +210,9 @@ if [ -n "$glibc" ] && [ "$(printf '%s\n2.34\n' "$glibc" | sort -V | head -n 1)" 
     say "Warning: this system has glibc $glibc. The speech library needs 2.34 or later, so the mod will be silent here."
 fi
 if [ -n "$reader" ]; then
-    say "A screen reader is answering speech requests: Orca or Linda. Qud Access will speak through it."
+    say "A screen reader is answering speech requests: Orca or Linda. Occular Mutation will speak through it."
 elif ldconfig -p 2>/dev/null | grep -q 'libspeechd\.so\.2'; then
-    say "No Orca or Linda answered right now. Start one before the game, or Qud Access speaks through Speech Dispatcher instead."
+    say "No Orca or Linda answered right now. Start one before the game, or Occular Mutation speaks through Speech Dispatcher instead."
 else
     say "No Orca or Linda answered right now, and Speech Dispatcher isn't installed. Start Orca 49 or later, or Linda, before you start the game."
 fi
@@ -227,8 +248,8 @@ if not backend:
     sys.exit(0)
 status = prism.prism_backend_initialize(backend)
 name = prism.prism_backend_name(backend).decode("utf-8", "replace")
-if status in (0, 15) and prism.prism_backend_output(backend, b"Qud Access is installed. Live and drink.", False) == 0:
-    print("Speech test sent through " + name + '. You should have heard "Qud Access is installed. Live and drink."')
+if status in (0, 15) and prism.prism_backend_output(backend, b"Occular Mutation is installed. Live and drink.", False) == 0:
+    print("Speech test sent through " + name + '. You should have heard "Occular Mutation is installed. Live and drink."')
     time.sleep(2)
 else:
     print("Speech test: " + name + " didn't accept the test sentence.")
@@ -237,4 +258,4 @@ prism.prism_shutdown(context)
 EOF
 fi
 
-say "Done. Start your screen reader, then start Caves of Qud from Steam. The title menu says \"Qud Access active\"."
+say "Done. Start your screen reader, then start Caves of Qud from Steam. The title menu says \"Occular Mutation active\"."

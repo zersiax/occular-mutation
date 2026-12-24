@@ -5,9 +5,9 @@ using XRL;
 using XRL.Rules;
 using XRL.World;
 using XRL.World.Parts;
-using static QudAccess.SpokenText;
+using static OccularMutation.SpokenText;
 
-namespace QudAccess
+namespace OccularMutation
 {
     // Firing and throwing use MissileWeapon.ShowPicker, a targeting loop separate
     // from PickTarget. It recomputes the line to the reticle every frame.
@@ -75,7 +75,7 @@ namespace QudAccess
             current.X = x;
             current.Y = y;
             try { Describe(current, points); }
-            catch (Exception error) { UnityEngine.Debug.LogWarning("[QudAccess] Aim description failed: " + error.Message); }
+            catch (Exception error) { UnityEngine.Debug.LogWarning("[OccularMutation] Aim description failed: " + error.Message); }
             return points;
         }
 

@@ -4,7 +4,7 @@ using HarmonyLib;
 using XRL.CharacterBuilds.Qud.UI;
 using XRL.UI.Framework;
 
-namespace QudAccess
+namespace OccularMutation
 {
     [HarmonyPatch(typeof(QudBuildSummaryModuleWindow), nameof(QudBuildSummaryModuleWindow.AfterShow))]
     internal static class BuildSummaryNavigation

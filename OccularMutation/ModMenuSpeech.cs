@@ -1,8 +1,8 @@
 using HarmonyLib;
 using Qud.UI;
-using static QudAccess.SpokenText;
+using static OccularMutation.SpokenText;
 
-namespace QudAccess
+namespace OccularMutation
 {
     [HarmonyPatch(typeof(ModManagerUI))]
     internal static class ModMenuSpeech

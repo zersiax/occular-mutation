@@ -3,10 +3,10 @@ using System.Text;
 using System.Threading;
 using System.Windows.Forms;
 
-namespace QudAccessInstaller
+namespace OccularMutationInstaller
 {
     /// <summary>
-    /// Entry point of the Qud Access installer.
+    /// Entry point of the Occular Mutation installer.
     /// </summary>
     internal static class Program
     {
@@ -19,14 +19,14 @@ namespace QudAccessInstaller
             AppContext.SetSwitch("Switch.UseLegacyAccessibilityFeatures.3", false);
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            using (var mutex = new Mutex(false, @"Local\QudAccessInstaller"))
+            using (var mutex = new Mutex(false, @"Local\OccularMutationInstaller"))
             {
                 bool acquired;
                 try { acquired = mutex.WaitOne(TimeSpan.FromSeconds(5)); }
                 catch (AbandonedMutexException) { acquired = true; }
                 if (!acquired)
                 {
-                    MessageBox.Show("The Qud Access installer is already running.", InstallerForm.Title);
+                    MessageBox.Show("The Occular Mutation installer is already running.", InstallerForm.Title);
                     return;
                 }
                 try

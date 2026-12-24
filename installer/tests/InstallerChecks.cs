@@ -3,7 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Threading;
-using QudAccessInstaller;
+using OccularMutationInstaller;
 
 internal static class InstallerChecks
 {
@@ -22,7 +22,7 @@ internal static class InstallerChecks
 
     private static int Main(string[] args)
     {
-        string root = Path.Combine(Path.GetTempPath(), "QudAccess-Checks-" + Guid.NewGuid().ToString("N"));
+        string root = Path.Combine(Path.GetTempPath(), "OccularMutation-Checks-" + Guid.NewGuid().ToString("N"));
         string game = Path.Combine(root, "game");
         Directory.CreateDirectory(Path.Combine(game, "CoQ_Data", "Managed"));
         try
@@ -57,7 +57,28 @@ internal static class InstallerChecks
             Directory.CreateDirectory(Path.Combine(mod, "Old"));
             File.WriteAllText(Path.Combine(mod, "Old", "Gone.cs"), "// from an earlier version");
             var update = Install();
-            Check("scripts from an earlier version are removed", update.Removed == 2 && !File.Exists(Path.Combine(mod, "OldFeature.cs")) && !File.Exists(Path.Combine(mod, "Old", "Gone.cs")));
+            Check("scripts from an earlier version are removed", update.Removed == 2 && !File.Exists(Path.Combine(mod, "OldFeature.cs")) && !Directory.Exists(Path.Combine(mod, "Old")));
+
+            string former = InGame(GameLocator.FormerModFolder);
+            void MakeFormer(string id)
+            {
+                Directory.CreateDirectory(Path.Combine(former, "Sounds"));
+                File.WriteAllText(Path.Combine(former, "manifest.json"), "{\n  \"ID\": \"" + id + "\",\n  \"Version\": \"0.7.5\"\n}");
+                File.WriteAllText(Path.Combine(former, "SpeechWish.cs"), "// the former mod");
+                File.WriteAllText(Path.Combine(former, "Sounds", "step.wav"), "sound");
+            }
+            MakeFormer("SomethingElse");
+            Check("a folder of that name with another mod's ID is not a former copy", !GameLocator.HasFormerCopy(game) && Install().Removed == 0 && File.Exists(Path.Combine(former, "SpeechWish.cs")));
+            Directory.Delete(former, true);
+            MakeFormer("QudAccess");
+            Directory.Delete(mod, true);
+            Check("the former copy is reported", GameLocator.InstalledVersion(game).Contains("Qud Access 0.7.5"));
+            writes = 0;
+            Check("a failed update keeps the former copy", Error(() => Install(p => { if (++writes == package.Count + 2) throw new IOException("test"); })) != null
+                && File.ReadAllText(Path.Combine(former, "SpeechWish.cs")) == "// the former mod" && File.Exists(Path.Combine(former, "manifest.json")) && !Directory.Exists(mod));
+            var renamed = Install();
+            Check("the former copy is replaced", renamed.Changed == package.Count && renamed.Removed == 3 && !Directory.Exists(former)
+                && GameLocator.InstalledVersion(game) == FileVersion(args[0]));
 
             string options = Path.Combine(root, "data", "Local", "PlayerOptions.json");
             Check("missing options are described", PlayerOptions.Describe(options).StartsWith("not set yet"));
@@ -75,8 +96,9 @@ internal static class InstallerChecks
             Check("unreadable options are replaced", PlayerOptions.Enable(options, Backup()) && PlayerOptions.Describe(options) == "on");
 
             File.WriteAllText(Path.Combine(game, "CoQ_Data", "StreamingAssets", "Mods", "Other.txt"), "another mod");
+            MakeFormer("QudAccess");
             var removed = InstallEngine.Remove(game, Backup(), token, null, closed);
-            Check("uninstall removes only the mod", removed.Removed == package.Count && !Directory.Exists(mod)
+            Check("uninstall removes only the mod, under both names", removed.Removed == package.Count + 3 && !Directory.Exists(mod) && !Directory.Exists(former)
                 && File.Exists(Path.Combine(game, "CoQ_Data", "StreamingAssets", "Mods", "Other.txt")));
             Check("uninstall leaves the options alone", PlayerOptions.Describe(options) == "on");
         }

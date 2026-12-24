@@ -4,7 +4,7 @@ using XRL.UI;
 using XRL.World;
 using XRL.World.Capabilities;
 
-namespace QudAccess
+namespace OccularMutation
 {
     // Footsteps confirm the player's own steps, a splash marks open liquid, and a knock marks
     // a step that a wall or other solid object stopped. Qud often names the obstacle in its log as well.
@@ -19,7 +19,7 @@ namespace QudAccess
             ArgumentType.Normal })]
     internal static class MovementSpeech
     {
-        internal const string SoundsOption = "OptionQudAccessMovementSounds";
+        internal const string SoundsOption = "OptionOccularMutationMovementSounds";
         private static Cell lastFrom, lastStep;
         private static DateTime lastSound;
 
@@ -40,13 +40,13 @@ namespace QudAccess
                 lastFrom = __state;
                 lastStep = cell;
                 bool world = cell.ParentZone?.IsWorldMap() == true;
-                if (!Forced && !System) Play(!world && cell.HasOpenLiquidVolume() ? "qudaccess_splash" : "qudaccess_step", world ? 0.8f : 1f);
+                if (!Forced && !System) Play(!world && cell.HasOpenLiquidVolume() ? "occularmutation_splash" : "occularmutation_step", world ? 0.8f : 1f);
                 if (world) TurnSpeech.ReadWorldStep();
                 return;
             }
             if (Forced || System || AutoAct.IsActive() || cell != __state || cell?.ParentZone == null) return;
             var to = cell.GetCellFromDirection(Direction, BuiltOnly: true);
-            if (to == null ? cell.ParentZone.IsWorldMap() : Blocks(to, __instance)) Play("qudaccess_bump", 1f);
+            if (to == null ? cell.ParentZone.IsWorldMap() : Blocks(to, __instance)) Play("occularmutation_bump", 1f);
         }
 
         // A solid square without a creature to attack; doors that the bump opened are no longer solid.

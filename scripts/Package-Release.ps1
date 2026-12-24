@@ -1,25 +1,25 @@
 #requires -Version 7.4
 <#
 .SYNOPSIS
-    Builds the Qud Access release downloads.
+    Builds the Occular Mutation release downloads.
 
 .DESCRIPTION
     Downloads the pinned Prism releases once into obj\prism and checks their SHA-256, builds the Windows installer
     around the mod's files, runs the installer checks, then writes to the output folder:
 
-    - QudAccess-Installer.exe, the Windows installer. It carries the mod files and Prism.
-    - QudAccess-v<Version>.zip, the installer plus the mod laid out for extracting into the game folder by hand.
-    - QudAccess-v<Version>-linux.zip, setup.sh and the mod with Prism's Linux library, in a QudAccess-linux folder.
-    - QudAccess-v<Version>-amm.zip, for the Accessibility Mod Manager on Windows. It runs Enable-ScriptingMods.ps1 after installing.
+    - OccularMutation-Installer.exe, the Windows installer. It carries the mod files and Prism.
+    - OccularMutation-v<Version>.zip, the installer plus the mod laid out for extracting into the game folder by hand.
+    - OccularMutation-v<Version>-linux.zip, setup.sh and the mod with Prism's Linux library, in an OccularMutation-linux folder.
+    - OccularMutation-v<Version>-amm.zip, for the Accessibility Mod Manager on Windows. It runs Enable-ScriptingMods.ps1 after installing.
 
     Entries are sorted and carry a fixed timestamp, and the installer build is deterministic, so the same source gives
     the same files.
 
 .PARAMETER Version
-    The release version. It must match Version in QudAccess\manifest.json.
+    The release version. It must match Version in OccularMutation\manifest.json.
 
 .EXAMPLE
-    pwsh -File .\scripts\Package-Release.ps1 -Version 0.7.5
+    pwsh -File .\scripts\Package-Release.ps1 -Version 0.7.6
 #>
 [CmdletBinding()]
 param(
@@ -30,10 +30,10 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $utf8 = [Text.UTF8Encoding]::new($false)
-$modFolder = 'CoQ_Data/StreamingAssets/Mods/QudAccess'
+$modFolder = 'CoQ_Data/StreamingAssets/Mods/OccularMutation'
 
-$manifestVersion = (Get-Content -LiteralPath "$root\QudAccess\manifest.json" -Raw | ConvertFrom-Json).Version
-if ($manifestVersion -ne $Version) { throw "Version $Version does not match QudAccess\manifest.json ($manifestVersion)." }
+$manifestVersion = (Get-Content -LiteralPath "$root\OccularMutation\manifest.json" -Raw | ConvertFrom-Json).Version
+if ($manifestVersion -ne $Version) { throw "Version $Version does not match OccularMutation\manifest.json ($manifestVersion)." }
 if ([IO.File]::ReadAllText("$root\linux\setup.sh").Contains("`r")) { throw 'linux\setup.sh has Windows line endings. Check it out with LF endings.' }
 
 # Windows keeps the Prism 0.17.3 the mod was tested with. Linux needs 0.18 or later, which loads Speech Dispatcher and
@@ -56,8 +56,8 @@ function Get-ModFiles($Prism) {
     }
     if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant() -ne $Prism.Sha256) { throw "$zip failed its checksum." }
     $files = [ordered]@{}
-    foreach ($file in Get-ChildItem -LiteralPath "$root\QudAccess" -Recurse -File) {
-        $files[[IO.Path]::GetRelativePath("$root\QudAccess", $file.FullName).Replace('\', '/')] = $file.FullName
+    foreach ($file in Get-ChildItem -LiteralPath "$root\OccularMutation" -Recurse -File) {
+        $files[[IO.Path]::GetRelativePath("$root\OccularMutation", $file.FullName).Replace('\', '/')] = $file.FullName
     }
     foreach ($name in 'README.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md') { $files[$name] = "$root\$name" }
     $archive = [IO.Compression.ZipFile]::OpenRead($zip)
@@ -113,11 +113,11 @@ $checksums = foreach ($name in $windowsMod.Keys) {
 }
 [IO.File]::WriteAllText("$payload\SHA256SUMS.txt", ($checksums -join "`n") + "`n")
 try {
-    dotnet build "$root\installer\QudAccess.Installer.csproj" -c Release "-p:PayloadDir=$payload" "-p:Version=$Version" -nologo -v:q
+    dotnet build "$root\installer\OccularMutation.Installer.csproj" -c Release "-p:PayloadDir=$payload" "-p:Version=$Version" -nologo -v:q
     if ($LASTEXITCODE) { throw 'The installer build failed.' }
 }
 finally { Remove-Item -LiteralPath $payload -Recurse -Force }
-$built = "$root\installer\bin\Release\net48\QudAccess-Installer.exe"
+$built = "$root\installer\bin\Release\net48\OccularMutation-Installer.exe"
 if ((Get-Item -LiteralPath $built).VersionInfo.ProductVersion -ne $Version) { throw 'The installer does not carry the release version.' }
 
 dotnet build "$root\installer\tests\InstallerChecks.csproj" -c Release -nologo -v:q
@@ -126,17 +126,17 @@ if ($LASTEXITCODE) { throw 'The installer checks did not build.' }
 if ($LASTEXITCODE) { throw "$LASTEXITCODE installer checks failed." }
 
 New-Item -ItemType Directory -Force -Path $OutputDir | Out-Null
-$installer = Join-Path $OutputDir 'QudAccess-Installer.exe'
+$installer = Join-Path $OutputDir 'OccularMutation-Installer.exe'
 Copy-Item -LiteralPath $built -Destination $installer -Force
 
-$manualEntries = [ordered]@{ 'QudAccess-Installer.exe' = $built }
+$manualEntries = [ordered]@{ 'OccularMutation-Installer.exe' = $built }
 foreach ($name in $windowsMod.Keys) { $manualEntries["$modFolder/$name"] = $windowsMod[$name] }
-$manual = Join-Path $OutputDir "QudAccess-v$Version.zip"
+$manual = Join-Path $OutputDir "OccularMutation-v$Version.zip"
 New-ReleaseZip -Destination $manual -Entries $manualEntries
 
-$linuxEntries = [ordered]@{ 'QudAccess-linux/setup.sh' = "$root\linux\setup.sh"; 'QudAccess-linux/README.md' = "$root\README.md" }
-foreach ($name in $linuxMod.Keys) { $linuxEntries["QudAccess-linux/QudAccess/$name"] = $linuxMod[$name] }
-$linux = Join-Path $OutputDir "QudAccess-v$Version-linux.zip"
+$linuxEntries = [ordered]@{ 'OccularMutation-linux/setup.sh' = "$root\linux\setup.sh"; 'OccularMutation-linux/README.md' = "$root\README.md" }
+foreach ($name in $linuxMod.Keys) { $linuxEntries["OccularMutation-linux/OccularMutation/$name"] = $linuxMod[$name] }
+$linux = Join-Path $OutputDir "OccularMutation-v$Version-linux.zip"
 New-ReleaseZip -Destination $linux -Entries $linuxEntries
 
 $manifest = [ordered]@{
@@ -152,9 +152,9 @@ $manifest = [ordered]@{
     preInstall     = $null
     postInstall    = [ordered]@{
         executable          = 'files/scripts/Enable-ScriptingMods.ps1'
-        what                = "Turns on Caves of Qud's Enable mods and Allow scripting mods options and keeps every other option."
-        why                 = "Caves of Qud runs a mod that contains scripts, such as Qud Access, only while Allow scripting mods is on, and without speech a blind player can't reach that option."
-        modifies            = 'PlayerOptions.json in AppData\LocalLow\Freehold Games\CavesOfQud\Local. The first time, the previous file is kept beside it as PlayerOptions.json.before-qudaccess.'
+        what                = "Turns on Caves of Qud's Enable mods and Allow scripting mods options and keeps every other option. If the game folder still has the mod under its former name, Qud Access, it removes that copy."
+        why                 = "Caves of Qud runs a mod that contains scripts, such as Occular Mutation, only while Allow scripting mods is on, and without speech a blind player can't reach that option. A leftover Qud Access copy would load as a second mod and speak everything twice."
+        modifies            = 'PlayerOptions.json in AppData\LocalLow\Freehold Games\CavesOfQud\Local. The first time, the previous file is kept beside it as PlayerOptions.json.before-occularmutation. Removes the CoQ_Data\StreamingAssets\Mods\QudAccess folder from the game folder when its manifest names the Qud Access ID.'
         needsAdmin          = $false
         failureFatal        = $true
         runOnUpdate         = $true
@@ -168,7 +168,7 @@ $managerEntries = [ordered]@{
     'files/scripts/Enable-ScriptingMods.ps1' = "$root\scripts\Enable-ScriptingMods.ps1"
 }
 foreach ($name in $windowsMod.Keys) { $managerEntries["files/$modFolder/$name"] = $windowsMod[$name] }
-$managed = Join-Path $OutputDir "QudAccess-v$Version-amm.zip"
+$managed = Join-Path $OutputDir "OccularMutation-v$Version-amm.zip"
 New-ReleaseZip -Destination $managed -Entries $managerEntries
 
 foreach ($file in $installer, $manual, $linux, $managed) {

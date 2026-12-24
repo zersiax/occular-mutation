@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<help>
+	<topic name="Occular Mutation">
+Occular Mutation speaks the game through your screen reader. These keys work while you explore. They are listed under Accessibility in the key bindings, where you can change them.
+
+{{W|Finding things}}
+
+~OccularMutationNext and ~OccularMutationPrevious step through targets in the current category, nearest first, with their direction and distance.
+~OccularMutationNextCategory and ~OccularMutationPreviousCategory change the category: everything, creatures, items, doors and stairs, points of interest, and map notes. On the world map the category is known locations.
+~OccularMutationGuide starts or stops guidance to the target. While guiding, each step speaks the remaining distance.
+~OccularMutationWhere speaks the way to the guided or selected target.
+~OccularMutationAutowalk walks to the target. Any key stops the walk.
+~OccularMutationNearby lists the category as a menu, with Look for creatures.
+
+{{W|Reading the map}}
+
+~OccularMutationStatus reads the location, health, effects, level, weight, money, temperature and time.
+~OccularMutationSurroundings reads the eight adjacent squares.
+~OccularMutationScan reads how far each of the eight directions is open, and what ends it.
+~OccularMutationCreatures names your target and the creatures within eight squares.
+
+{{W|Speech and sound}}
+
+~OccularMutationRepeat repeats the last announcement, or reads the open popup, the focused row with its details, the Sifrah slot, or the tutorial instruction.
+~OccularMutationToggleSounds turns footstep and wall sounds on or off. A splash means open liquid; a knock means something solid stopped you.
+Qud names the items you walk over. Hostile creatures are announced when they come into view; Options, Accessibility can announce every creature or none.
+
+{{W|Qud's own keys}}
+
+~CmdAutoExplore explores the zone until something interesting happens. ~CmdLook looks around. ~CmdFire fires a missile weapon and ~CmdThrow throws.
+</topic>
+</help>

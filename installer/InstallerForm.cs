@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Windows.Forms.Automation;
 
-namespace QudAccessInstaller
+namespace OccularMutationInstaller
 {
     /// <summary>
     /// Read-only status field whose changes screen readers announce politely.
@@ -32,7 +32,7 @@ namespace QudAccessInstaller
     /// </summary>
     internal sealed class InstallerForm : Form
     {
-        internal const string Title = "Qud Access Installer";
+        internal const string Title = "Occular Mutation Installer";
         private const string ManualUrl = "https://github.com/zersiax/occular-mutation#readme";
 
         private readonly ComboBox _folder = new ComboBox { Dock = DockStyle.Fill, AccessibleName = "Caves of Qud game folder", TabIndex = 1 };
@@ -49,7 +49,7 @@ namespace QudAccessInstaller
         private readonly Button _openLog = new Button { Text = "Open &log file", AutoSize = true, TabIndex = 1 };
         private readonly Button _admin = new Button { Text = "Restart as &administrator", AutoSize = true, Visible = false, TabIndex = 2 };
         private readonly Button _close = new Button { Text = "Close", AutoSize = true, TabIndex = 3 };
-        private readonly string _dataRoot = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "QudAccess", "Installer");
+        private readonly string _dataRoot = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OccularMutation", "Installer");
         private readonly string _version = Application.ProductVersion;
         private readonly string _options;
         private readonly string _optionsProblem;
@@ -74,7 +74,7 @@ namespace QudAccessInstaller
             layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 28));
             layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            layout.Controls.Add(new Label { Text = "Install or update Qud Access " + _version, Font = new Font(Font, FontStyle.Bold), AutoSize = true }, 0, 0);
+            layout.Controls.Add(new Label { Text = "Install or update Occular Mutation " + _version, Font = new Font(Font, FontStyle.Bold), AutoSize = true }, 0, 0);
             layout.Controls.Add(new Label
             {
                 Text = "Installs the screen reader mod into your Caves of Qud folder, and turns on Qud's \"Allow scripting mods\" option,\r\n"
@@ -102,9 +102,9 @@ namespace QudAccessInstaller
             AcceptButton = _install;
             CancelButton = _close;
             _folder.AccessibleDescription = "Choose a detected Steam installation or type the folder that contains CoQ.exe. Alt+G moves here.";
-            _install.AccessibleDescription = "Installs Qud Access with the Prism speech library and turns on scripting mods. Only missing or changed files are written. Replaced files are backed up.";
-            _reinstall.AccessibleDescription = "Writes every Qud Access file again, even those that already match. Use it to repair an installation.";
-            _remove.AccessibleDescription = "Removes Qud Access from the game folder. Your saves and Qud's options are not touched.";
+            _install.AccessibleDescription = "Installs Occular Mutation with the Prism speech library and turns on scripting mods. Only missing or changed files are written. Replaced files are backed up.";
+            _reinstall.AccessibleDescription = "Writes every Occular Mutation file again, even those that already match. Use it to repair an installation.";
+            _remove.AccessibleDescription = "Removes Occular Mutation from the game folder. Your saves and Qud's options are not touched.";
             _status.AccessibleDescription = "The current step and the result. Ctrl+A and Ctrl+C copy the text.";
             _log.AccessibleDescription = "Up and Down review the installation steps.";
             _install.Click += async (s, e) => await Run(t => Install(false, t));
@@ -177,7 +177,7 @@ namespace QudAccessInstaller
                 {
                     string current = GameLocator.InstalledVersion(Folder);
                     installed = current != "not installed";
-                    text = "Qud Access in this folder: " + current + ". This installer: " + _version + ". " + ScriptingSummary();
+                    text = "Occular Mutation in this folder: " + current + ". This installer: " + _version + ". " + ScriptingSummary();
                 }
                 else if (Folder.Length > 0) text = "This folder doesn't contain CoQ.exe.";
             }
@@ -245,42 +245,54 @@ namespace QudAccessInstaller
             _progress.Value = 0;
             await WithWorkFolder(async work =>
             {
-                Log("Checking the Qud Access files in this installer.");
+                Log("Checking the Occular Mutation files in this installer.");
                 var package = await Task.Run(() => InstallEngine.StagePayload(typeof(InstallEngine).Assembly, Path.Combine(work, "payload"), token), token);
                 string backup = Path.Combine(_dataRoot, "Backups", DateTime.Now.ToString("yyyyMMdd-HHmmss") + "-" + Guid.NewGuid().ToString("N"));
-                Log("Installing Qud Access " + _version + " into " + target + ".");
+                Log("Installing Occular Mutation " + _version + " into " + target + ".");
                 var steps = new Progress<string>(Record);
+                bool former = GameLocator.HasFormerCopy(target);
                 var result = await Task.Run(() => InstallEngine.Apply(package, target, backup, reinstall, token, steps, InstallEngine.Obsolete(target, package)), token);
+                if (former) Record("Removed " + GameLocator.FormerName + ", the earlier name of this mod, from the game folder.");
                 if (result.BackupFolder != null) Record("Previous files and the installation record: " + result.BackupFolder);
                 bool enabled;
                 try { enabled = await Task.Run(() => PlayerOptions.Enable(_options, Path.Combine(backup, "options")), token); }
                 catch (Exception error) when (error is IOException || error is UnauthorizedAccessException)
                 {
-                    throw new IOException("The Qud Access files are installed, but Allow scripting mods couldn't be turned on in " + _options
+                    throw new IOException("The Occular Mutation files are installed, but Allow scripting mods couldn't be turned on in " + _options
                         + ", so the mod won't run yet. Run the installer again. " + error.Message, error);
                 }
                 Record(enabled ? "Turned on Allow scripting mods in " + _options + "." : "Allow scripting mods was already on.");
-                foreach (string copy in OtherCopies())
-                    Record("Another copy of Qud Access is in " + copy + ". Caves of Qud uses the copy in the game folder and skips that one. You can delete it.");
+                foreach (string copy in OtherCopies(false))
+                    Record("Another copy of Occular Mutation is in " + copy + ". Caves of Qud uses the copy in the game folder and skips that one. You can delete it.");
+                string[] formerCopies = OtherCopies(true);
+                foreach (string copy in formerCopies)
+                    Record("A copy of " + GameLocator.FormerName + ", the earlier name of this mod, is in " + copy + ". Caves of Qud would load it as well and speak everything twice. Delete that folder.");
                 string message = result.Changed == 0 && result.Removed == 0 && !enabled
-                    ? "Qud Access " + _version + " is already installed and every file matches. Nothing needed to change."
-                    : "Qud Access " + _version + " is installed. " + result.Changed + " files written, " + result.Unchanged + " already matched"
+                    ? "Occular Mutation " + _version + " is already installed and every file matches. Nothing needed to change."
+                    : "Occular Mutation " + _version + " is installed. " + result.Changed + " files written, " + result.Unchanged + " already matched"
                         + (result.Removed > 0 ? ", " + result.Removed + " from an earlier version removed." : ".")
                         + " Start your screen reader, then start Caves of Qud through Steam.";
                 _progress.Value = 100;
                 Log(message);
-                MessageBox.Show(this, message, "Qud Access installed", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                if (formerCopies.Length > 0)
+                    message += " Also delete " + string.Join(" and ", formerCopies) + ", an old copy of " + GameLocator.FormerName + ", or you'll hear everything twice.";
+                MessageBox.Show(this, message, "Occular Mutation installed", MessageBoxButtons.OK,
+                    formerCopies.Length > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
                 _status.Focus();
             });
         }
 
-        /// <summary>Copies of the mod in the player's own Mods folders, which a manual installation may have left.</summary>
-        private string[] OtherCopies()
+        /// <summary>
+        /// Copies of the mod in the player's own Mods folders, which a manual installation may have left: under its current
+        /// name, or under its former name.
+        /// </summary>
+        private string[] OtherCopies(bool former)
         {
             try
             {
                 string data = Path.GetDirectoryName(Path.GetDirectoryName(_options));
-                return new[] { Path.Combine(data, "Mods", "QudAccess"), Path.Combine(data, "Local", "Mods", "QudAccess") }.Where(Directory.Exists).ToArray();
+                string name = Path.GetFileName((former ? GameLocator.FormerModFolder : GameLocator.ModFolder).Replace('/', Path.DirectorySeparatorChar));
+                return new[] { Path.Combine(data, "Mods", name), Path.Combine(data, "Local", "Mods", name) }.Where(Directory.Exists).ToArray();
             }
             catch (Exception error) when (error is IOException || error is ArgumentException || error is UnauthorizedAccessException) { return new string[0]; }
         }
@@ -288,7 +300,7 @@ namespace QudAccessInstaller
         /// <summary>Runs an action with a temporary folder that is deleted afterwards.</summary>
         private static async Task WithWorkFolder(Func<string, Task> action)
         {
-            string workRoot = Path.Combine(Path.GetTempPath(), "QudAccess-Installer");
+            string workRoot = Path.Combine(Path.GetTempPath(), "OccularMutation-Installer");
             string work = Path.Combine(workRoot, Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(work);
             try { await action(work); }
@@ -304,13 +316,13 @@ namespace QudAccessInstaller
         private async Task Uninstall(CancellationToken token)
         {
             string target = Folder;
-            if (MessageBox.Show(this, "Remove Qud Access from " + target + "?", Title, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            if (MessageBox.Show(this, "Remove Occular Mutation from " + target + "?", Title, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
             string backup = Path.Combine(_dataRoot, "Backups", DateTime.Now.ToString("yyyyMMdd-HHmmss") + "-" + Guid.NewGuid().ToString("N"));
-            Log("Removing Qud Access from " + target + ".");
+            Log("Removing Occular Mutation from " + target + ".");
             var steps = new Progress<string>(Record);
             var result = await Task.Run(() => InstallEngine.Remove(target, backup, token, steps), token);
-            string message = result.Removed == 0 ? "No Qud Access files were found. Nothing was changed."
-                : "Qud Access is removed. Qud's Allow scripting mods option was left as it was.";
+            string message = result.Removed == 0 ? "No Occular Mutation files were found. Nothing was changed."
+                : "Occular Mutation is removed. Qud's Allow scripting mods option was left as it was.";
             if (result.BackupFolder != null) Record("The removed files were saved in: " + result.BackupFolder);
             Log(message);
             MessageBox.Show(this, message, Title, MessageBoxButtons.OK, MessageBoxIcon.Information);

@@ -3,9 +3,9 @@ using HarmonyLib;
 using XRL;
 using XRL.UI;
 using XRL.World;
-using static QudAccess.SpokenText;
+using static OccularMutation.SpokenText;
 
-namespace QudAccess
+namespace OccularMutation
 {
     [HarmonyPatch(typeof(TutorialManager))]
     internal static class TutorialSpeech

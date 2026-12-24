@@ -5,7 +5,7 @@ using HarmonyLib;
 using Qud.UI;
 using UnityEngine;
 
-namespace QudAccess
+namespace OccularMutation
 {
     [HarmonyPatch(typeof(PopupMessage))]
     internal static class PopupSpeech

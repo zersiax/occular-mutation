@@ -7,9 +7,9 @@ using XRL;
 using XRL.Rules;
 using XRL.UI;
 using XRL.World;
-using static QudAccess.SpokenText;
+using static OccularMutation.SpokenText;
 
-namespace QudAccess
+namespace OccularMutation
 {
     [HarmonyPatch(typeof(PlayerStatusBar), nameof(PlayerStatusBar.Update))]
     internal static class ExplorationSpeech
@@ -24,15 +24,15 @@ namespace QudAccess
             var manager = GameManager.Instance;
             if (manager == null || manager.CurrentGameView != Options.StageViewID ||
                 !UnityEngine.Application.isFocused) return;
-            if (ControlManager.isCommandDown("QudAccessToggleSounds", skipTutorialCheck: true))
+            if (ControlManager.isCommandDown("OccularMutationToggleSounds", skipTutorialCheck: true))
             {
                 bool enabled = !Options.GetOptionBool(MovementSpeech.SoundsOption);
                 Options.SetOption(MovementSpeech.SoundsOption, enabled);
                 SpeechWish.Announce(enabled ? "Movement sounds on" : "Movement sounds off", true);
                 return;
             }
-            string command = Down("QudAccessStatus") ? "status" : Down("QudAccessSurroundings") ? "adjacent"
-                : Down("QudAccessScan") ? "scan" : Down("QudAccessCreatures") ? "creatures" : null;
+            string command = Down("OccularMutationStatus") ? "status" : Down("OccularMutationSurroundings") ? "adjacent"
+                : Down("OccularMutationScan") ? "scan" : Down("OccularMutationCreatures") ? "creatures" : null;
             if (command == null) return;
             string vitals = null, details = null;
             if (command == "status")

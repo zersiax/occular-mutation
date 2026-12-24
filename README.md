@@ -1,6 +1,6 @@
-# Qud Access
+# Occular Mutation
 
-Qud Access makes Caves of Qud playable with a screen reader. It reads the game's menus, messages, popups and character creation aloud and in braille. It helps you find your way around each map, describes what you are aiming at, and plays footstep sounds as you walk.
+Occular Mutation makes Caves of Qud playable with a screen reader. It reads the game's menus, messages, popups and character creation aloud and in braille. It helps you find your way around each map, describes what you are aiming at, and plays footstep sounds as you walk.
 
 This page is the full manual. You don't need to know the game to follow it. A copy is installed as `README.md` in the mod's folder.
 
@@ -12,7 +12,7 @@ This page is the full manual. You don't need to know the game to follow it. A co
 - [Your first start](#your-first-start)
 - [What kind of game is this?](#what-kind-of-game-is-this)
 - [The game's own keys](#the-games-own-keys)
-- [Qud Access keys](#qud-access-keys)
+- [Occular Mutation keys](#occular-mutation-keys)
 - [Finding your way](#finding-your-way)
 - [What you hear while you play](#what-you-hear-while-you-play)
 - [The tutorial](#the-tutorial)
@@ -29,10 +29,10 @@ This page is the full manual. You don't need to know the game to follow it. A co
 ## What you need
 
 - Caves of Qud from Steam, on Windows 10 or 11, 64-bit, or the Linux version of the game.
-- A screen reader. Qud Access is developed and tested with NVDA. JAWS, Narrator and other screen readers are supported through the Prism speech library, but have had less testing. On Linux it speaks through Orca 49 or later, Linda or Speech Dispatcher.
+- A screen reader. Occular Mutation is developed and tested with NVDA. JAWS, Narrator and other screen readers are supported through the Prism speech library, but have had less testing. On Linux it speaks through Orca 49 or later, Linda or Speech Dispatcher.
 - A keyboard. All of the mod's commands are on the keyboard.
 
-Qud Access reads the game in English, the language Caves of Qud is written in.
+Occular Mutation reads the game in English, the language Caves of Qud is written in.
 
 ## Installing on Windows
 
@@ -40,23 +40,23 @@ Close the game first, whichever way you choose.
 
 ### With the installer
 
-1. Download `QudAccess-Installer.exe` from the [latest release](https://github.com/zersiax/occular-mutation/releases/latest).
+1. Download `OccularMutation-Installer.exe` from the [latest release](https://github.com/zersiax/occular-mutation/releases/latest).
 2. Run it. Windows may say it doesn't recognise the program, because the installer isn't signed. If so, choose "More info", then "Run anyway".
 3. The installer looks for the game in your Steam libraries and reads out what it found. Press Enter to install. If it didn't find the game, type the game folder or use the Browse button. The right folder contains `CoQ.exe`.
-4. Wait for the message that Qud Access is installed.
+4. Wait for the message that Occular Mutation is installed.
 
-The installer puts the mod in the game's own mods folder, `CoQ_Data\StreamingAssets\Mods\QudAccess`. It also turns on the game's "Allow scripting mods" option. Caves of Qud only runs a mod that contains scripts while that option is on, and you couldn't reach it without speech. Your other options and your saves are not touched. If Windows refuses access to the game folder, choose "Restart as administrator" in the installer.
+The installer puts the mod in the game's own mods folder, `CoQ_Data\StreamingAssets\Mods\OccularMutation`. It also turns on the game's "Allow scripting mods" option. Caves of Qud only runs a mod that contains scripts while that option is on, and you couldn't reach it without speech. Your other options and your saves are not touched. If Windows refuses access to the game folder, choose "Restart as administrator" in the installer.
 
 ### With the Accessibility Mod Manager
 
-If you use the [Accessibility Mod Manager](https://github.com/RealAmethyst/AccessibilityModManager), add the Zersiax source, then install Qud Access under Caves of Qud. The manager asks before it runs a small script that turns on "Allow scripting mods". Say yes, or the mod won't run.
+If you use the [Accessibility Mod Manager](https://github.com/RealAmethyst/AccessibilityModManager), add the Zersiax source, then install Occular Mutation under Caves of Qud. The manager asks before it runs a small script that turns on "Allow scripting mods". Say yes, or the mod won't run.
 
 ### By hand
 
-1. Download `QudAccess-v` followed by the version number and `.zip` from the [latest release](https://github.com/zersiax/occular-mutation/releases/latest). The file with `amm` in its name is for the mod manager.
+1. Download `OccularMutation-v` followed by the version number and `.zip` from the [latest release](https://github.com/zersiax/occular-mutation/releases/latest). The file with `amm` in its name is for the mod manager.
 2. In Steam, open the game's Properties, then Installed Files, then Browse. This opens the game folder.
 3. Extract everything from the ZIP into that folder, so that the `CoQ_Data` folder from the ZIP merges with the game's own.
-4. Turn on "Allow scripting mods". The easiest way is to run `QudAccess-Installer.exe` from the ZIP once. Otherwise open the folder `%USERPROFILE%\AppData\LocalLow\Freehold Games\CavesOfQud\Local` and edit `PlayerOptions.json` in Notepad, so that it contains `"OptionAllowCSMods":"Yes"`. If the file doesn't exist yet, create it with this content:
+4. Turn on "Allow scripting mods". The easiest way is to run `OccularMutation-Installer.exe` from the ZIP once. Otherwise open the folder `%USERPROFILE%\AppData\LocalLow\Freehold Games\CavesOfQud\Local` and edit `PlayerOptions.json` in Notepad, so that it contains `"OptionAllowCSMods":"Yes"`. If the file doesn't exist yet, create it with this content:
 
    ```json
    {"OptionEnableMods":"Yes","OptionAllowCSMods":"Yes"}
@@ -66,19 +66,19 @@ If you use the [Accessibility Mod Manager](https://github.com/RealAmethyst/Acces
 
 Linux support is new. The setup and the speech library have been tested on Ubuntu, but not yet with the real game on a Linux computer, so please report how it goes.
 
-Qud Access needs the Linux version of Caves of Qud, which Steam installs by default. If you told Steam to run the game through Proton, turn that off first: open the game's Properties in Steam, choose Compatibility and turn off "Force the use of a specific Steam Play compatibility tool". Steam then downloads the Linux version.
+Occular Mutation needs the Linux version of Caves of Qud, which Steam installs by default. If you told Steam to run the game through Proton, turn that off first: open the game's Properties in Steam, choose Compatibility and turn off "Force the use of a specific Steam Play compatibility tool". Steam then downloads the Linux version.
 
 1. Close the game.
-2. Download `QudAccess-v` followed by the version number and `-linux.zip` from the [latest release](https://github.com/zersiax/occular-mutation/releases/latest).
+2. Download `OccularMutation-v` followed by the version number and `-linux.zip` from the [latest release](https://github.com/zersiax/occular-mutation/releases/latest).
 3. In a terminal, extract it and run the setup:
 
    ```sh
-   unzip QudAccess-v0.7.5-linux.zip
-   cd QudAccess-linux
+   unzip OccularMutation-v0.7.6-linux.zip
+   cd OccularMutation-linux
    bash setup.sh
    ```
 
-The setup finds the game in your Steam libraries, including the Flatpak version of Steam, installs the mod into the game's `CoQ_Data/StreamingAssets/Mods` folder and turns on "Allow scripting mods". It then tells you which screen reader it found and sends it a test sentence: "Qud Access is installed. Live and drink." If you heard that, the game will speak too.
+The setup finds the game in your Steam libraries, including the Flatpak version of Steam, installs the mod into the game's `CoQ_Data/StreamingAssets/Mods` folder and turns on "Allow scripting mods". It then tells you which screen reader it found and sends it a test sentence: "Occular Mutation is installed. Live and drink." If you heard that, the game will speak too.
 
 - Pass `--game-dir` followed by the folder that contains `CoQ.x86_64` if the game is somewhere the setup doesn't look.
 - `bash setup.sh --uninstall` removes the mod again.
@@ -93,11 +93,11 @@ Start your screen reader before the game. The setup needs Python 3 to change Qud
 
 ## Your first start
 
-Start your screen reader, then start Caves of Qud through Steam. When the title menu appears you hear "Qud Access active. Main menu." followed by the selected entry. Use Up and Down to move through the menu and Enter to choose.
+Start your screen reader, then start Caves of Qud through Steam. When the title menu appears you hear "Occular Mutation active. Main menu." followed by the selected entry. Use Up and Down to move through the menu and Enter to choose.
 
 If you hear nothing, see [When something goes wrong](#when-something-goes-wrong).
 
-The first time, choose **New Game** and then **Tutorial**. The tutorial is short. It teaches movement, picking things up, equipping them, looking at things, fighting and making camp, and Qud Access reads every instruction. After it you start a real game in the village of Joppa. [The tutorial](#the-tutorial) section has tips for the parts that work differently with speech.
+The first time, choose **New Game** and then **Tutorial**. The tutorial is short. It teaches movement, picking things up, equipping them, looking at things, fighting and making camp, and Occular Mutation reads every instruction. After it you start a real game in the village of Joppa. [The tutorial](#the-tutorial) section has tips for the parts that work differently with speech.
 
 ## What kind of game is this?
 
@@ -114,7 +114,7 @@ A few things are good to know before you start:
 
 ## The game's own keys
 
-These are Caves of Qud's default keys. You can change them under Options, Key Bindings. Qud Access always reads the keys you have actually set when the game names one.
+These are Caves of Qud's default keys. You can change them under Options, Key Bindings. Occular Mutation always reads the keys you have actually set when the game names one.
 
 | Key | What it does |
 | --- | --- |
@@ -138,9 +138,9 @@ These are Caves of Qud's default keys. You can change them under Options, Key Bi
 | Backquote | Rest until healed. |
 | Backspace | Move to a point of interest. |
 | Escape | Close a menu, or open the system menu with Save and Quit. |
-| F1 | Help. It includes a Qud Access topic that lists the mod's keys. |
+| F1 | Help. It includes an Occular Mutation topic that lists the mod's keys. |
 
-## Qud Access keys
+## Occular Mutation keys
 
 These keys are listed under Accessibility in the game's Key Bindings, where you can change them. Page Up and Page Down work the same way as in many other screen reader game mods.
 
@@ -159,7 +159,7 @@ These keys are listed under Accessibility in the game's Key Bindings, where you 
 | F8 | Your current target and its wounds, then the creatures within eight squares, nearest first, with where they are, how hurt they are and how they feel about you. |
 | F10 | Turn footstep and wall sounds on or off. |
 
-Qud Access never uses the Insert key, so your screen reader keeps it.
+Occular Mutation never uses the Insert key, so your screen reader keeps it.
 
 ## Finding your way
 
@@ -183,7 +183,7 @@ The game's own **numpad 0** autoexplore is very useful too: it walks around the 
 ## What you hear while you play
 
 - **Footsteps.** Each step plays a footstep, or a splash when you walk through liquid. Walking into a wall or other solid object plays a dull knock, and the game usually says what stopped you. F10 turns these sounds off.
-- **What you walk past.** The game itself says what you pass, such as "You pass by a torch". If you turn on the game's terse messages option, which leaves that line out, Qud Access says "Here: torch" instead.
+- **What you walk past.** The game itself says what you pass, such as "You pass by a torch". If you turn on the game's terse messages option, which leaves that line out, Occular Mutation says "Here: torch" instead.
 - **Creatures coming into view.** Hostile creatures are announced with where they are, for example "In view: snapjaw scavenger, hostile, 4 east, 1 north". Settings can include every creature, or turn this off.
 - **Messages.** Everything the game writes in its message log is read as it appears.
 - **Your health.** You hear a warning when your health drops to half and again at a quarter. New and ended status effects, such as being on fire or stuck, are announced too.
@@ -249,18 +249,18 @@ Under Options, Accessibility:
 
 Other options in the game that help:
 
-- **Terse messages** shortens the message log. Qud Access then reads what you walk past itself.
+- **Terse messages** shortens the message log. Occular Mutation then reads what you walk past itself.
 - **Sifrah games** can be turned off.
 
 ## When something goes wrong
 
-**No speech at all.** Start your screen reader before the game. Check that Qud Access is installed: the installer shows the installed version. Run the installer again to make sure "Allow scripting mods" is on. On Linux, run `bash setup.sh` again and listen for the test sentence.
+**No speech at all.** Start your screen reader before the game. Check that Occular Mutation is installed: the installer shows the installed version. Run the installer again to make sure "Allow scripting mods" is on. On Linux, run `bash setup.sh` again and listen for the test sentence.
 
 **The game says there are mods with errors.** Reinstall with the installer's "Reinstall all files" button. If that doesn't help, report it with the game's log.
 
 **Something isn't read.** Press F4 to hear the current screen again. Please report screens that stay silent.
 
-The game's log is `Player.log` in `%USERPROFILE%\AppData\LocalLow\Freehold Games\CavesOfQud` on Windows, and `Player.log` in `~/.config/unity3d/Freehold Games/CavesOfQud` on Linux. It records which speech output Qud Access chose, in a line starting with "[QudAccess] Speech backend".
+The game's log is `Player.log` in `%USERPROFILE%\AppData\LocalLow\Freehold Games\CavesOfQud` on Windows, and `Player.log` in `~/.config/unity3d/Freehold Games/CavesOfQud` on Linux. It records which speech output Occular Mutation chose, in a line starting with "[OccularMutation] Speech backend".
 
 Report problems at https://github.com/zersiax/occular-mutation/issues.
 
@@ -268,12 +268,14 @@ Report problems at https://github.com/zersiax/occular-mutation/issues.
 
 To update, close the game and run the new installer, or update in the mod manager. Files from the old version that the new one doesn't use are removed. On Linux, run the new `setup.sh`.
 
+Up to version 0.7.5 the mod was called Qud Access, and it lived in a `QudAccess` folder. The installer, the mod manager and `setup.sh` remove that folder from the game folder. If you installed by hand, delete `CoQ_Data\StreamingAssets\Mods\QudAccess` from the game folder yourself, or the game loads both and you hear everything twice. Saves made with Qud Access load as before. The mod's two settings and any keys you changed for it go back to their defaults.
+
 To uninstall, run the installer and choose Uninstall, or remove the mod in the mod manager. On Linux, run `bash setup.sh --uninstall`. Your saves and the game's options stay as they are.
 
 ## Credits and licence
 
-Qud Access is made by Florian Beijers and released under the MIT License. See [LICENSE](LICENSE). Speech and braille go through [Prism](https://github.com/ethindp/prism) by Ethin Probst, which has its own licence. The code that talks to Prism is adapted from Happy Starfish's [Accessibility Mod Template](https://github.com/HappyStarfish/Accessibility-mod-template). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for both.
+Occular Mutation is made by Florian Beijers and released under the MIT License. See [LICENSE](LICENSE). Speech and braille go through [Prism](https://github.com/ethindp/prism) by Ethin Probst, which has its own licence. The code that talks to Prism is adapted from Happy Starfish's [Accessibility Mod Template](https://github.com/HappyStarfish/Accessibility-mod-template). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for both.
 
 To build the mod yourself, see [DEVELOPING.md](https://github.com/zersiax/occular-mutation/blob/main/DEVELOPING.md).
 
-Qud Access is an unofficial fan project. It is not affiliated with or endorsed by Freehold Games or Kitfox Games. Caves of Qud is a trademark of its owner. The mod contains no game files: it needs your own copy of the game.
+Occular Mutation is an unofficial fan project. It is not affiliated with or endorsed by Freehold Games or Kitfox Games. Caves of Qud is a trademark of its owner. The mod contains no game files: it needs your own copy of the game.

@@ -6,10 +6,10 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Web.Script.Serialization;
 
-namespace QudAccessInstaller
+namespace OccularMutationInstaller
 {
     /// <summary>
-    /// Qud's own options file. Qud runs a mod that contains scripts, such as Qud Access, only while its
+    /// Qud's own options file. Qud runs a mod that contains scripts, such as Occular Mutation, only while its
     /// "Allow scripting mods" option is on, and a player without speech can't reach that option yet.
     /// </summary>
     internal static class PlayerOptions

@@ -1,4 +1,4 @@
-"""Generate Qud Access's movement sounds into QudAccess/Sounds.
+"""Generate Occular Mutation's movement sounds into OccularMutation/Sounds.
 
 Run from the project directory: python dev/make_sounds.py
 Qud loads any .wav in an enabled mod; a "-N" suffix makes variants of one clip that play at random.
@@ -11,7 +11,7 @@ import wave
 import numpy as np
 
 RATE = 44100
-OUT = os.path.join(os.path.dirname(__file__), "..", "QudAccess", "Sounds")
+OUT = os.path.join(os.path.dirname(__file__), "..", "OccularMutation", "Sounds")
 
 
 def biquad(signal, kind, freq, q=0.707):
@@ -108,11 +108,11 @@ def bump(rng):
 def main():
     rng = np.random.default_rng(27244811)
     for i in range(1, 5):
-        write(f"qudaccess_step-{i}", step(rng))
+        write(f"occularmutation_step-{i}", step(rng))
     for i in range(1, 4):
-        write(f"qudaccess_splash-{i}", splash(rng))
+        write(f"occularmutation_splash-{i}", splash(rng))
     for i in range(1, 3):
-        write(f"qudaccess_bump-{i}", bump(rng))
+        write(f"occularmutation_bump-{i}", bump(rng))
 
 
 if __name__ == "__main__":

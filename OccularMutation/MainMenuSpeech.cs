@@ -3,7 +3,7 @@ using Qud.UI;
 using UnityEngine;
 using XRL.UI.Framework;
 
-namespace QudAccess
+namespace OccularMutation
 {
     [HarmonyPatch(typeof(MainMenu))]
     internal static class MainMenuSpeech
@@ -16,10 +16,10 @@ namespace QudAccess
         [HarmonyPostfix, HarmonyPatch(nameof(MainMenu.Show))]
         private static void Shown(MainMenu __instance)
         {
-            __instance.versionText.SetText(__instance.versionText.text + "   Qud Access active");
+            __instance.versionText.SetText(__instance.versionText.text + "   Occular Mutation active");
             lastChoice = null;
             retryAt = 0;
-            Debug.Log("[QudAccess] Active at main menu. Assembly " + typeof(MainMenuSpeech).Assembly.ManifestModule.ModuleVersionId);
+            Debug.Log("[OccularMutation] Active at main menu. Assembly " + typeof(MainMenuSpeech).Assembly.ManifestModule.ModuleVersionId);
         }
 
         [HarmonyPostfix, HarmonyPatch(nameof(MainMenu.Update))]
@@ -63,7 +63,7 @@ namespace QudAccess
                 return;
             }
 
-            string prefix = announced ? "" : "Qud Access active. Main menu. ";
+            string prefix = announced ? "" : "Occular Mutation active. Main menu. ";
             if (SpeechWish.Announce(prefix + label, true))
             {
                 announced = true;

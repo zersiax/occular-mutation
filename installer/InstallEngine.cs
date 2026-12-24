@@ -7,7 +7,7 @@ using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 using System.Threading;
 
-namespace QudAccessInstaller
+namespace OccularMutationInstaller
 {
     /// <summary>
     /// A file to install, staged on disk with its SHA-256.
@@ -40,6 +40,7 @@ namespace QudAccessInstaller
         private const string PayloadPrefix = "payload/";
         private const string ChecksumFile = "SHA256SUMS.txt";
         private static readonly string Mod = GameLocator.ModFolder + "/";
+        private static readonly string Former = GameLocator.FormerModFolder + "/";
         private static readonly string[] RequiredPayload = { Mod + "manifest.json", Mod + "SpeechProbe.cs", Mod + "Native/prism.dll", Mod + "README.md" };
 
         internal static string Hash(string path)
@@ -63,29 +64,36 @@ namespace QudAccessInstaller
         /// <summary>True for the only place the installer may write: the mod's own folder.</summary>
         internal static bool Allowed(string path) => path.StartsWith(Mod, StringComparison.OrdinalIgnoreCase);
 
+        /// <summary>True for the places the installer may remove files from: the mod's folder and its former folder.</summary>
+        internal static bool Removable(string path) => Allowed(path) || path.StartsWith(Former, StringComparison.OrdinalIgnoreCase);
+
         /// <summary>
-        /// Every file in the installed mod folder that this version doesn't have. Qud compiles every script in the folder,
-        /// so a script left over from an earlier version would still run.
+        /// Every file in the installed mod folder that this version doesn't have, and the whole copy under the mod's former
+        /// name. Qud compiles every script in the folder, so a script left over from an earlier version would still run.
         /// </summary>
         internal static List<string> Obsolete(string folder, IEnumerable<PackageFile> package)
         {
             var keep = new HashSet<string>(package.Select(f => f.Relative), StringComparer.OrdinalIgnoreCase);
-            return Installed(folder).Where(f => !keep.Contains(f)).ToList();
+            return Installed(folder).Where(f => !keep.Contains(f)).Concat(FormerCopy(folder)).ToList();
         }
 
-        /// <summary>The files in the installed mod folder, relative to the game folder. Linked folders are not followed.</summary>
-        internal static List<string> Installed(string folder)
+        /// <summary>The files of the copy under the mod's former name, if the game folder has one.</summary>
+        internal static List<string> FormerCopy(string folder) =>
+            GameLocator.HasFormerCopy(folder) ? Installed(folder, GameLocator.FormerModFolder) : new List<string>();
+
+        /// <summary>The files in an installed mod folder, relative to the game folder. Linked folders are not followed.</summary>
+        internal static List<string> Installed(string folder, string modFolder = GameLocator.ModFolder)
         {
             var found = new List<string>();
             string root = Path.GetFullPath(folder).TrimEnd(Path.DirectorySeparatorChar);
-            string mod = Path.Combine(root, GameLocator.ModFolder.Replace('/', Path.DirectorySeparatorChar));
+            string mod = Path.Combine(root, modFolder.Replace('/', Path.DirectorySeparatorChar));
             var pending = new Stack<string>();
             if (Directory.Exists(mod)) pending.Push(mod);
             while (pending.Count > 0)
             {
                 string current = pending.Pop();
                 if ((File.GetAttributes(current) & FileAttributes.ReparsePoint) != 0)
-                    throw new IOException("The Qud Access folder contains a symbolic link or junction. Remove it by hand first: " + current);
+                    throw new IOException("The Occular Mutation folder contains a symbolic link or junction. Remove it by hand first: " + current);
                 foreach (string file in Directory.GetFiles(current))
                     found.Add(file.Substring(root.Length + 1).Replace(Path.DirectorySeparatorChar, '/'));
                 foreach (string directory in Directory.GetDirectories(current)) pending.Push(directory);
@@ -114,7 +122,7 @@ namespace QudAccessInstaller
                     input.CopyTo(output);
                 files.Add(relative, new PackageFile { Relative = relative, Source = destination, Hash = Hash(destination) });
             }
-            if (files.Count == 0) throw new InvalidDataException("This installer contains no Qud Access files. Download it again from the release page.");
+            if (files.Count == 0) throw new InvalidDataException("This installer contains no Occular Mutation files. Download it again from the release page.");
             if (!files.TryGetValue(ChecksumFile, out var manifest)) throw new InvalidDataException("The installer has no checksum list. Download it again from the release page.");
             var declared = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (string line in File.ReadAllLines(manifest.Source).Where(l => !string.IsNullOrWhiteSpace(l)))
@@ -133,21 +141,32 @@ namespace QudAccessInstaller
             return files.Values.OrderBy(f => f.Relative, StringComparer.OrdinalIgnoreCase).ToList();
         }
 
-        /// <summary>Removes the mod's folder from the game folder, after backing up its files. The game and other mods stay.</summary>
-        internal static InstallResult Remove(string folder, string backupRoot, CancellationToken token, IProgress<string> progress, Func<bool> gameRunning = null)
+        /// <summary>
+        /// Removes the mod's folder, and its folder under its former name, from the game folder, after backing up the files.
+        /// The game and other mods stay.
+        /// </summary>
+        internal static InstallResult Remove(string folder, string backupRoot, CancellationToken token, IProgress<string> progress, Func<bool> gameRunning = null) =>
+            Apply(new List<PackageFile>(), folder, backupRoot, false, token, progress, Installed(folder).Concat(FormerCopy(folder)), null, gameRunning);
+
+        /// <summary>
+        /// Deletes empty folders left in the mod's folder and its former folder. Qud lists any folder in its Mods folder as a
+        /// mod, so an empty one under the former name would still appear.
+        /// </summary>
+        private static void Prune(string root)
         {
-            var result = Apply(new List<PackageFile>(), folder, backupRoot, false, token, progress, Installed(folder), null, gameRunning);
-            string mod = Path.Combine(Path.GetFullPath(folder), GameLocator.ModFolder.Replace('/', Path.DirectorySeparatorChar));
-            if (Directory.Exists(mod))
+            foreach (string relative in new[] { GameLocator.ModFolder, GameLocator.FormerModFolder })
+            {
+                string mod = Path.Combine(root, relative.Replace('/', Path.DirectorySeparatorChar));
+                if (!Directory.Exists(mod) || (File.GetAttributes(mod) & FileAttributes.ReparsePoint) != 0) continue;
                 foreach (string dir in Directory.GetDirectories(mod, "*", SearchOption.AllDirectories).OrderByDescending(d => d.Length).Concat(new[] { mod }))
-                    try { if (!Directory.EnumerateFileSystemEntries(dir).Any()) Directory.Delete(dir); } catch (IOException) { }
-            return result;
+                    try { if (!Directory.EnumerateFileSystemEntries(dir).Any()) Directory.Delete(dir); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+            }
         }
 
-        private static string Target(string root, string relative)
+        private static string Target(string root, string relative, bool removal = false)
         {
             SafeRelative(relative);
-            if (!Allowed(relative)) throw new InvalidDataException("Unsupported installation file: " + relative);
+            if (!(removal ? Removable(relative) : Allowed(relative))) throw new InvalidDataException("Unsupported installation file: " + relative);
             string target = Path.GetFullPath(Path.Combine(root, relative.Replace('/', Path.DirectorySeparatorChar)));
             if (!target.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("A file would leave the game folder.");
             string current = target;
@@ -196,7 +215,7 @@ namespace QudAccessInstaller
             }
             foreach (string relative in obsolete ?? Enumerable.Empty<string>())
             {
-                string target = Target(root, relative);
+                string target = Target(root, relative, removal: true);
                 if (!File.Exists(target)) continue;
                 using (new FileStream(target, FileMode.Open, FileAccess.ReadWrite, FileShare.Read)) { }
                 removals.Add(Tuple.Create(relative, target));
@@ -244,6 +263,7 @@ namespace QudAccessInstaller
                     new[] { "Game folder: " + root, "Completed: " + DateTime.UtcNow.ToString("o") }
                     .Concat(planned.Select(p => p.Item1.Hash + "  " + p.Item1.Relative))
                     .Concat(removals.Select(r => "removed  " + r.Item1)));
+                Prune(root);
                 return new InstallResult { Changed = planned.Count, Unchanged = unchanged, Removed = removals.Count, BackupFolder = backupRoot };
             }
             catch (Exception original)

@@ -5,12 +5,12 @@
     <OutputType>Exe</OutputType>
     <TargetFramework>net48</TargetFramework>
     <PlatformTarget>x64</PlatformTarget>
-    <AssemblyName>QudAccess-SpeechCheck</AssemblyName>
+    <AssemblyName>OccularMutation-SpeechCheck</AssemblyName>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <LangVersion>latest</LangVersion>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="..\QudAccess\SpeechProbe.cs" />
+    <Compile Include="..\OccularMutation\SpeechProbe.cs" />
     <Compile Include="ProbeMain.cs" />
   </ItemGroup>
 </Project>

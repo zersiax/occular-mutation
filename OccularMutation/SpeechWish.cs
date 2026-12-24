@@ -5,7 +5,7 @@ using UnityEngine;
 using XRL;
 using XRL.Wish;
 
-namespace QudAccess
+namespace OccularMutation
 {
     [HasWishCommand]
     public static class SpeechWish
@@ -17,7 +17,7 @@ namespace QudAccess
         private static readonly List<KeyValuePair<DateTime, string>> queued = new List<KeyValuePair<DateTime, string>>();
         private static readonly TimeSpan unheardFor = TimeSpan.FromSeconds(0.4);
 
-        [WishCommand(Command = "qudaccess-speech-test")]
+        [WishCommand(Command = "occularmutation-speech-test")]
         public static void TestSpeech()
         {
             GameManager.Instance.uiQueue.queueTask(() => Announce(SpeechProbe.TestPhrase, true));
@@ -37,7 +37,7 @@ namespace QudAccess
                     session = new SpeechProbe();
                     Application.quitting -= Shutdown;
                     Application.quitting += Shutdown;
-                    Debug.Log("[QudAccess] Speech backend: " + session.Backend);
+                    Debug.Log("[OccularMutation] Speech backend: " + session.Backend);
                 }
                 phrase = SpokenText.ForOutput(phrase);
                 var now = DateTime.UtcNow;
@@ -53,7 +53,7 @@ namespace QudAccess
                 session?.Dispose();
                 session = null;
                 retryAfter = DateTime.UtcNow.AddSeconds(1);
-                Debug.LogWarning("[QudAccess] Speech unavailable: " + error.Message);
+                Debug.LogWarning("[OccularMutation] Speech unavailable: " + error.Message);
                 return false;
             }
         }
@@ -78,7 +78,7 @@ namespace QudAccess
             [HarmonyLib.HarmonyPostfix]
             private static void Repeat()
             {
-                if (!Application.isFocused || !ControlManager.GetButtonDown("QudAccessRepeat", skipTutorialCheck: true)) return;
+                if (!Application.isFocused || !ControlManager.GetButtonDown("OccularMutationRepeat", skipTutorialCheck: true)) return;
                 var tutorial = TutorialSpeech.CurrentPrompt();
                 var dialog = PopupSpeech.CurrentPrompt();
                 var guidance = GameManager.Instance?.CurrentGameView == XRL.UI.Options.StageViewID ? NearbyNavigation.Review(XRL.The.PlayerCell) : null;

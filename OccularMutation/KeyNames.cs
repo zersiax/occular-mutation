@@ -4,9 +4,9 @@ using System.Linq;
 using HarmonyLib;
 using UnityEngine.InputSystem;
 using XRL.UI;
-using static QudAccess.SpokenText;
+using static OccularMutation.SpokenText;
 
-namespace QudAccess
+namespace OccularMutation
 {
     // Qud shows bindings as symbols such as "-" for numpad minus, which screen readers skip.
     [HarmonyPatch(typeof(TutorialManager), nameof(TutorialManager.hotkeyReplace))]

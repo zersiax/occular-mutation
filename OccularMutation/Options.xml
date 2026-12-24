@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<options>
+  <option ID="OptionOccularMutationMovementSounds" DisplayText="Footstep and wall sounds" Category="Accessibility" Type="Checkbox" Default="Yes"/>
+  <option ID="OptionOccularMutationSightings" DisplayText="Announce creatures coming into view" Category="Accessibility" Type="Combo" Values="Hostile,All,Off" Default="Hostile"/>
+</options>

@@ -2,9 +2,9 @@ using System.Collections.Generic;
 using HarmonyLib;
 using XRL;
 using XRL.World;
-using static QudAccess.SpokenText;
+using static OccularMutation.SpokenText;
 
-namespace QudAccess
+namespace OccularMutation
 {
     // Sifrah games draw their board straight to the console buffer. Render runs
     // after every key, so compare the board state with the last announcement.

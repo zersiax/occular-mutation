@@ -4,9 +4,9 @@ using XRL.CharacterBuilds;
 using XRL.CharacterBuilds.Qud.UI;
 using XRL.CharacterBuilds.UI;
 using XRL.UI.Framework;
-using static QudAccess.SpokenText;
+using static OccularMutation.SpokenText;
 
-namespace QudAccess
+namespace OccularMutation
 {
     [HarmonyPatch(typeof(EmbarkBuilderOverlayWindow), nameof(EmbarkBuilderOverlayWindow.Update))]
     internal static class CharacterCreationSpeech

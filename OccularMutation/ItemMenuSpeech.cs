@@ -6,9 +6,9 @@ using UnityEngine;
 using XRL.CharacterBuilds.UI;
 using XRL.UI;
 using XRL.UI.Framework;
-using static QudAccess.SpokenText;
+using static OccularMutation.SpokenText;
 
-namespace QudAccess
+namespace OccularMutation
 {
     [HarmonyPatch]
     internal static class ItemMenuSpeech

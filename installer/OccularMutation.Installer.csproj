@@ -1,15 +1,15 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
-    Windows installer for Qud Access. The mod's files are embedded, so the EXE works on its own.
+    Windows installer for Occular Mutation. The mod's files are embedded, so the EXE works on its own.
     Build it through scripts\Package-Release.ps1, which stages the files and passes PayloadDir and Version.
   -->
   <PropertyGroup>
     <TargetFramework>net48</TargetFramework>
     <OutputType>WinExe</OutputType>
-    <AssemblyName>QudAccess-Installer</AssemblyName>
-    <RootNamespace>QudAccessInstaller</RootNamespace>
+    <AssemblyName>OccularMutation-Installer</AssemblyName>
+    <RootNamespace>OccularMutationInstaller</RootNamespace>
     <Version Condition="'$(Version)' == ''">0.0.0</Version>
-    <Product>Qud Access Installer</Product>
+    <Product>Occular Mutation Installer</Product>
     <Company>Florian Beijers</Company>
     <Copyright>Copyright (c) 2026 Florian Beijers</Copyright>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>

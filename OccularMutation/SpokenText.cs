@@ -2,7 +2,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using ConsoleLib.Console;
 
-namespace QudAccess
+namespace OccularMutation
 {
     internal static class SpokenText
     {

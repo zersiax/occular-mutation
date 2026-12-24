@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using Qud.API;
 using XRL.World;
-using static QudAccess.SpokenText;
+using static OccularMutation.SpokenText;
 
-namespace QudAccess
+namespace OccularMutation
 {
     // The overworld is one zone of parasang-sized cells. Its landmarks are terrain
     // objects and revealed journal map notes, neither of which Qud lists as points

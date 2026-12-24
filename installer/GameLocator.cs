@@ -6,7 +6,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using Microsoft.Win32;
 
-namespace QudAccessInstaller
+namespace OccularMutationInstaller
 {
     /// <summary>
     /// Finds Caves of Qud in the Steam libraries and reports what is installed in a game folder.
@@ -17,7 +17,14 @@ namespace QudAccessInstaller
         private const string DefaultFolderName = "Caves of Qud";
 
         /// <summary>Where the mod goes, relative to the game folder. Qud loads the mods in this folder before the player's own.</summary>
-        internal const string ModFolder = "CoQ_Data/StreamingAssets/Mods/QudAccess";
+        internal const string ModFolder = "CoQ_Data/StreamingAssets/Mods/OccularMutation";
+
+        /// <summary>
+        /// Where versions up to 0.7.5 went, when the mod was called Qud Access. Its ID differs, so Qud would load both copies.
+        /// </summary>
+        internal const string FormerModFolder = "CoQ_Data/StreamingAssets/Mods/QudAccess";
+        internal const string FormerName = "Qud Access";
+        private const string FormerId = "QudAccess";
 
         /// <summary>True when the folder holds CoQ.exe and the game's data folder.</summary>
         internal static bool IsGame(string folder) => !string.IsNullOrWhiteSpace(folder)
@@ -27,17 +34,31 @@ namespace QudAccessInstaller
         /// <summary>True while Caves of Qud is running.</summary>
         internal static bool Running() => Process.GetProcessesByName("CoQ").Any(p => { p.Dispose(); return true; });
 
-        /// <summary>The installed Qud Access version, or a short explanation when there is none.</summary>
+        /// <summary>The installed Occular Mutation version, or a short explanation when there is none.</summary>
         internal static string InstalledVersion(string folder)
         {
-            string manifest = Path.Combine(folder, ModFolder.Replace('/', '\\'), "manifest.json");
-            if (!File.Exists(manifest)) return "not installed";
+            string version = ManifestValue(Path.Combine(folder, ModFolder.Replace('/', '\\'), "manifest.json"), "Version");
+            if (version != null) return version.Length > 0 ? version : "version unavailable";
+            if (!HasFormerCopy(folder)) return "not installed";
+            string former = ManifestValue(Path.Combine(folder, FormerModFolder.Replace('/', '\\'), "manifest.json"), "Version");
+            return "not installed, but " + FormerName + " " + former + ", its former name, is. The installer replaces it";
+        }
+
+        /// <summary>True when the game folder still holds this mod under its former name.</summary>
+        internal static bool HasFormerCopy(string folder) =>
+            ManifestValue(Path.Combine(folder, FormerModFolder.Replace('/', '\\'), "manifest.json"), "ID") == FormerId;
+
+        /// <summary>A string value from a mod manifest: null when the file is missing, empty when it can't be read.</summary>
+        internal static string ManifestValue(string manifest, string name)
+        {
+            if (!File.Exists(manifest)) return null;
             try
             {
-                var match = Regex.Match(File.ReadAllText(manifest), "\"Version\"\\s*:\\s*\"([^\"]+)\"");
-                return match.Success ? match.Groups[1].Value : "version unavailable";
+                var match = Regex.Match(File.ReadAllText(manifest), "\"" + name + "\"\\s*:\\s*\"([^\"]+)\"");
+                return match.Success ? match.Groups[1].Value : "";
             }
-            catch (IOException) { return "version unavailable"; }
+            catch (IOException) { return ""; }
+            catch (UnauthorizedAccessException) { return ""; }
         }
 
         /// <summary>The Steam library folders listed by a Steam installation, starting with Steam's own folder.</summary>

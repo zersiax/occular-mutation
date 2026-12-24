@@ -7,7 +7,7 @@
     <QudManaged>$(QudDir)\CoQ_Data\Managed</QudManaged>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="QudAccess\**\*.cs" />
+    <Compile Include="OccularMutation\**\*.cs" />
     <Reference Include="Assembly-CSharp;0Harmony;UnityEngine.CoreModule;Unity.TextMeshPro;UnityEngine.UI;Unity.InputSystem">
       <HintPath>$(QudManaged)\%(Identity).dll</HintPath>
       <Private>false</Private>

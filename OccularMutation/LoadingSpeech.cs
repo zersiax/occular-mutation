@@ -1,8 +1,8 @@
 using HarmonyLib;
 using XRL.UI;
-using static QudAccess.SpokenText;
+using static OccularMutation.SpokenText;
 
-namespace QudAccess
+namespace OccularMutation
 {
     // World generation takes several seconds with no focusable control.
     [HarmonyPatch(typeof(WorldCreationProgress), nameof(WorldCreationProgress.NextStep))]

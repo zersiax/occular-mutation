@@ -6,9 +6,9 @@ using XRL;
 using XRL.UI;
 using XRL.World;
 using ConsoleLib.Console;
-using static QudAccess.SpokenText;
+using static OccularMutation.SpokenText;
 
-namespace QudAccess
+namespace OccularMutation
 {
     [HarmonyPatch]
     internal static class TargetSpeech

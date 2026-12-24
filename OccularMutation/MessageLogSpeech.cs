@@ -3,7 +3,7 @@ using ConsoleLib.Console;
 using XRL;
 using XRL.Core;
 
-namespace QudAccess
+namespace OccularMutation
 {
     [HasModSensitiveStaticCache]
     internal static class MessageLogSpeech

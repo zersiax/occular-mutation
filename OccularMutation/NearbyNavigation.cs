@@ -6,9 +6,9 @@ using XRL.Core;
 using XRL.UI;
 using XRL.World;
 using XRL.World.Capabilities;
-using static QudAccess.SpokenText;
+using static OccularMutation.SpokenText;
 
-namespace QudAccess
+namespace OccularMutation
 {
     // The locator follows the layout other screen reader mods use: Page Up and Page Down step
     // through nearby targets, Ctrl with them changes the category, Home toggles walking guidance,
@@ -17,10 +17,10 @@ namespace QudAccess
         typeof(GameObject), typeof(Cell), typeof(int), typeof(bool), typeof(bool), typeof(GameObject) })]
     internal static class NearbyNavigation
     {
-        internal const string MenuCommand = "QudAccessNearby";
+        internal const string MenuCommand = "OccularMutationNearby";
         internal static readonly string[] SpeechOnlyCommands =
         {
-            "QudAccessNext", "QudAccessPrevious", "QudAccessNextCategory", "QudAccessPreviousCategory", "QudAccessGuide", "QudAccessWhere"
+            "OccularMutationNext", "OccularMutationPrevious", "OccularMutationNextCategory", "OccularMutationPreviousCategory", "OccularMutationGuide", "OccularMutationWhere"
         };
 
         private enum Kind { Tutorial, Creature, Item, Exit, Point, Note, Place }
@@ -104,7 +104,7 @@ namespace QudAccess
         internal static class ReadOnlyCommands
         {
             private static readonly HashSet<string> allowed = new HashSet<string>(SpeechOnlyCommands)
-                { "QudAccessStatus", "QudAccessSurroundings", "QudAccessScan", "QudAccessCreatures", "QudAccessToggleSounds" };
+                { "OccularMutationStatus", "OccularMutationSurroundings", "OccularMutationScan", "OccularMutationCreatures", "OccularMutationToggleSounds" };
             private static readonly System.Reflection.FieldInfo instance = AccessTools.Field(typeof(TutorialManager), "instance");
             private static readonly System.Reflection.FieldInfo showingPopup = AccessTools.Field(typeof(TutorialManager), "ShowingPopup");
 
@@ -123,18 +123,18 @@ namespace QudAccess
         [HarmonyPrefix]
         private static bool Open(GameObject Actor, string Command, ref bool __result)
         {
-            if (Command == null || !Command.StartsWith("QudAccess", StringComparison.Ordinal) || Actor != The.Player) return true;
+            if (Command == null || !Command.StartsWith("OccularMutation", StringComparison.Ordinal) || Actor != The.Player) return true;
             var from = Actor.CurrentCell;
             switch (Command)
             {
                 case MenuCommand: if (from != null) Choose(Actor, from); break;
-                case "QudAccessNext": if (from != null) Step(Actor, from, 1); break;
-                case "QudAccessPrevious": if (from != null) Step(Actor, from, -1); break;
-                case "QudAccessNextCategory": if (from != null) ChangeCategory(Actor, from, 1); break;
-                case "QudAccessPreviousCategory": if (from != null) ChangeCategory(Actor, from, -1); break;
-                case "QudAccessGuide": if (from != null) ToggleGuidance(Actor, from); break;
-                case "QudAccessWhere": if (from != null) Where(Actor, from); break;
-                case "QudAccessAutowalk": if (from != null) Autowalk(Actor, from); break;
+                case "OccularMutationNext": if (from != null) Step(Actor, from, 1); break;
+                case "OccularMutationPrevious": if (from != null) Step(Actor, from, -1); break;
+                case "OccularMutationNextCategory": if (from != null) ChangeCategory(Actor, from, 1); break;
+                case "OccularMutationPreviousCategory": if (from != null) ChangeCategory(Actor, from, -1); break;
+                case "OccularMutationGuide": if (from != null) ToggleGuidance(Actor, from); break;
+                case "OccularMutationWhere": if (from != null) Where(Actor, from); break;
+                case "OccularMutationAutowalk": if (from != null) Autowalk(Actor, from); break;
                 default: return true;
             }
             __result = true;
@@ -226,7 +226,7 @@ namespace QudAccess
                 selected.Refresh(from);
                 if (selected.Available(from)) { Speak(selected.Report(from)); return; }
             }
-            string key = KeyNames.For("QudAccessNext");
+            string key = KeyNames.For("OccularMutationNext");
             Speak(TutorialSpeech.Guidance(from) ?? Join("Nothing selected", string.IsNullOrEmpty(key) ? null : key + " chooses a target"));
         }
 

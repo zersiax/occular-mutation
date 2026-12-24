@@ -1,19 +1,55 @@
 <#
 .SYNOPSIS
-    Turns on Caves of Qud's "Enable mods" and "Allow scripting mods" options, which Qud Access needs to run.
+    Turns on Caves of Qud's "Enable mods" and "Allow scripting mods" options, which Occular Mutation needs to run, and
+    removes the mod's copy under its former name.
 
 .DESCRIPTION
-    The Accessibility Mod Manager runs this after installing Qud Access. It changes only those two options in
-    LocalLow\Freehold Games\CavesOfQud\Local\PlayerOptions.json and keeps every other option. The first time it
-    changes the file, the previous file is kept beside it as PlayerOptions.json.before-qudaccess. A file that
-    Qud itself couldn't read is replaced. It works in Windows PowerShell 5.1 and in PowerShell 7.
+    The Accessibility Mod Manager runs this from the game folder after installing or updating Occular Mutation.
+
+    Up to version 0.7.5 the mod was called Qud Access and lived in CoQ_Data\StreamingAssets\Mods\QudAccess. Its ID
+    differs, so Qud would load both copies. That folder is removed when its manifest names the former ID.
+
+    The script changes only the two options in LocalLow\Freehold Games\CavesOfQud\Local\PlayerOptions.json and keeps
+    every other option. The first time it changes the file, the previous file is kept beside it as
+    PlayerOptions.json.before-occularmutation. A file that Qud itself couldn't read is replaced. It works in Windows
+    PowerShell 5.1 and in PowerShell 7.
 
 .PARAMETER OptionsFile
     Another options file to change, for testing.
+
+.PARAMETER GameFolder
+    The game folder. The manager starts the script there.
 #>
-param([string] $OptionsFile)
+param([string] $OptionsFile, [string] $GameFolder = (Get-Location).Path)
 
 $ErrorActionPreference = 'Stop'
+
+# True when the folder is, or contains, a symbolic link or junction. Links are checked before they could be followed.
+function Test-Link([string] $Path) {
+    if ([IO.File]::GetAttributes($Path) -band [IO.FileAttributes]::ReparsePoint) { return $true }
+    foreach ($entry in [IO.Directory]::GetFileSystemEntries($Path)) {
+        $attributes = [IO.File]::GetAttributes($entry)
+        if ($attributes -band [IO.FileAttributes]::ReparsePoint) { return $true }
+        if (($attributes -band [IO.FileAttributes]::Directory) -and (Test-Link $entry)) { return $true }
+    }
+    return $false
+}
+
+$former = Join-Path $GameFolder 'CoQ_Data\StreamingAssets\Mods\QudAccess'
+$formerManifest = Join-Path $former 'manifest.json'
+if ((Test-Path -LiteralPath (Join-Path $GameFolder 'CoQ.exe')) -and (Test-Path -LiteralPath $formerManifest)) {
+    $formerId = $null
+    try { $formerId = ([IO.File]::ReadAllText($formerManifest) | ConvertFrom-Json).ID } catch { }
+    if ($formerId -eq 'QudAccess') {
+        if (Test-Link $former) {
+            Write-Output "Delete $former yourself: it holds a link, so it was left alone. While it's there, Qud loads Qud Access as a second mod."
+        }
+        else {
+            [IO.Directory]::Delete($former, $true)
+            Write-Output "Removed Qud Access, the earlier name of this mod, from $former."
+        }
+    }
+}
 
 if (-not $OptionsFile) {
     $folders = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders'
@@ -37,7 +73,7 @@ if ($values['OptionAllowCSMods'] -eq 'Yes' -and $modsOn) {
     exit 0
 }
 
-$backup = "$OptionsFile.before-qudaccess"
+$backup = "$OptionsFile.before-occularmutation"
 if ((Test-Path -LiteralPath $OptionsFile) -and -not (Test-Path -LiteralPath $backup)) { Copy-Item -LiteralPath $OptionsFile -Destination $backup }
 
 $values['OptionEnableMods'] = 'Yes'

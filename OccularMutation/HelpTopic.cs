@@ -4,14 +4,14 @@ using Qud.UI;
 using XRL;
 using XRL.Help;
 
-namespace QudAccess
+namespace OccularMutation
 {
-    // Help.xml adds a "Qud Access" topic to Qud's own Help (F1 by default). Mod topics load after
+    // Help.xml adds a "Occular Mutation" topic to Qud's own Help (F1 by default). Mod topics load after
     // the base manual, so this moves it to the top, where Help opens.
     [HarmonyPatch(typeof(HelpScreen), nameof(HelpScreen.HelpMenu))]
     internal static class HelpTopic
     {
-        internal const string Topic = "Qud Access";
+        internal const string Topic = "Occular Mutation";
 
         [HarmonyPrefix]
         private static void PutFirst()
