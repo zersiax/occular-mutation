@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<commands>
+  <!-- Locator keys follow the convention of other screen reader mods: the Page Up, Page Down, Home, End and Delete block. -->
+  <command ID="QudAccessNext" DisplayText="Next nearby target" Category="Accessibility" Layer="Adventure" Auto="Down">
+    <keyboardBind Key="pageDown"/>
+  </command>
+  <command ID="QudAccessPrevious" DisplayText="Previous nearby target" Category="Accessibility" Layer="Adventure" Auto="Down">
+    <keyboardBind Key="pageUp"/>
+  </command>
+  <command ID="QudAccessNextCategory" DisplayText="Next target category" Category="Accessibility" Layer="Adventure" Auto="Down">
+    <keyboardBind Modifier="ctrl" Key="pageDown"/>
+  </command>
+  <command ID="QudAccessPreviousCategory" DisplayText="Previous target category" Category="Accessibility" Layer="Adventure" Auto="Down">
+    <keyboardBind Modifier="ctrl" Key="pageUp"/>
+  </command>
+  <command ID="QudAccessGuide" DisplayText="Start or stop guidance to the target" Category="Accessibility" Layer="Adventure" Auto="Down">
+    <keyboardBind Key="home"/>
+  </command>
+  <command ID="QudAccessWhere" DisplayText="Speak the way to the target" Category="Accessibility" Layer="Adventure" Auto="Down">
+    <keyboardBind Key="end"/>
+  </command>
+  <command ID="QudAccessAutowalk" DisplayText="Autowalk to the target" Category="Accessibility" Layer="Adventure" Auto="Down">
+    <keyboardBind Key="delete"/>
+  </command>
+  <command ID="QudAccessNearby" DisplayText="List targets in the category" Category="Accessibility" Layer="Adventure" Auto="Down">
+    <keyboardBind Key="F3"/>
+  </command>
+  <command ID="QudAccessRepeat" DisplayText="Repeat speech or current popup" Category="Accessibility" Layer="UI">
+    <keyboardBind Key="F4"/>
+  </command>
+  <command ID="QudAccessStatus" DisplayText="Read location and status" Category="Accessibility" Layer="Adventure">
+    <keyboardBind Key="F6"/>
+  </command>
+  <command ID="QudAccessSurroundings" DisplayText="Read adjacent tiles" Category="Accessibility" Layer="Adventure">
+    <keyboardBind Key="F7"/>
+  </command>
+  <command ID="QudAccessScan" DisplayText="Read open distance in eight directions" Category="Accessibility" Layer="Adventure">
+    <keyboardBind Modifier="shift" Key="F7"/>
+  </command>
+  <command ID="QudAccessCreatures" DisplayText="Read target and nearby creatures" Category="Accessibility" Layer="Adventure">
+    <keyboardBind Key="F8"/>
+  </command>
+  <command ID="QudAccessToggleSounds" DisplayText="Toggle movement sounds" Category="Accessibility" Layer="Adventure">
+    <keyboardBind Key="F10"/>
+  </command>
+</commands>

@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <AutomaticallyUseReferenceAssemblyPackages>false</AutomaticallyUseReferenceAssemblyPackages>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <QudDir Condition="'$(QudDir)' == ''">$(MSBuildProgramFiles32)\Steam\steamapps\common\Caves of Qud</QudDir>
+    <QudManaged>$(QudDir)\CoQ_Data\Managed</QudManaged>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="QudAccess\**\*.cs" />
+    <Reference Include="Assembly-CSharp;0Harmony;UnityEngine.CoreModule;Unity.TextMeshPro;UnityEngine.UI;Unity.InputSystem">
+      <HintPath>$(QudManaged)\%(Identity).dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+  <Target Name="CheckGameReferences" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(QudManaged)\Assembly-CSharp.dll')"
+           Text="Qud assemblies missing in $(QudManaged). Set -p:QudDir to the installed game directory." />
+  </Target>
+</Project>

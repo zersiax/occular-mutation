@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<help>
+	<topic name="Qud Access">
+Qud Access speaks the game through your screen reader. These keys work while you explore. They are listed under Accessibility in the key bindings, where you can change them.
+
+{{W|Finding things}}
+
+~QudAccessNext and ~QudAccessPrevious step through targets in the current category, nearest first, with their direction and distance.
+~QudAccessNextCategory and ~QudAccessPreviousCategory change the category: everything, creatures, items, doors and stairs, points of interest, and map notes. On the world map the category is known locations.
+~QudAccessGuide starts or stops guidance to the target. While guiding, each step speaks the remaining distance.
+~QudAccessWhere speaks the way to the guided or selected target.
+~QudAccessAutowalk walks to the target. Any key stops the walk.
+~QudAccessNearby lists the category as a menu, with Look for creatures.
+
+{{W|Reading the map}}
+
+~QudAccessStatus reads the location, health, effects, level, weight, money, temperature and time.
+~QudAccessSurroundings reads the eight adjacent squares.
+~QudAccessScan reads how far each of the eight directions is open, and what ends it.
+~QudAccessCreatures names your target and the creatures within eight squares.
+
+{{W|Speech and sound}}
+
+~QudAccessRepeat repeats the last announcement, or reads the open popup, the focused row with its details, the Sifrah slot, or the tutorial instruction.
+~QudAccessToggleSounds turns footstep and wall sounds on or off. A splash means open liquid; a knock means something solid stopped you.
+Qud names the items you walk over. Hostile creatures are announced when they come into view; Options, Accessibility can announce every creature or none.
+
+{{W|Qud's own keys}}
+
+~CmdAutoExplore explores the zone until something interesting happens. ~CmdLook looks around. ~CmdFire fires a missile weapon and ~CmdThrow throws.
+</topic>
+</help>

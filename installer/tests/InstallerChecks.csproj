@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Installs, updates and removes the mod in throwaway folders. Pass the built installer's path. -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <LangVersion>latest</LangVersion>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="InstallerChecks.cs;..\GameLocator.cs;..\InstallEngine.cs;..\PlayerOptions.cs" />
+    <Reference Include="System.Web.Extensions" />
+  </ItemGroup>
+</Project>
