@@ -6,6 +6,7 @@ using XRL.UI.Framework;
 using XRL.World;
 using XRL.World.Parts;
 using XRL.World.Skills;
+using XRL.World.Tinkering;
 using static OccularMutation.ItemMenuSpeech;
 using static OccularMutation.SpokenText;
 
@@ -51,14 +52,30 @@ namespace OccularMutation
                 return Label(skills.detailsText);
             }
             if (row is TinkeringLine recipe && tab is TinkeringStatusScreen tinkering && tinkering.detailsLine != null &&
-                recipe.GetNavigationContext() is TinkeringLine.Context schematic && schematic.data != null && !schematic.data.category)
+                recipe.GetNavigationContext() is TinkeringLine.Context schematic && schematic.data != null)
             {
+                bool costed = !schematic.data.category && (schematic.data.mode == 0 || schematic.data.modObject != null);
+                string bits = OwnedBits(costed ? schematic.data.cost : null);
+                if (schematic.data.category) return bits;
                 var pane = tinkering.detailsLine;
                 // A modification without an applicable item has no cost, and Qud logs an error each time the pane asks for it.
-                if (schematic.data.mode == 0 || schematic.data.modObject != null) pane.setData(schematic.data);
-                return Join(VisibleLabel(pane.descriptionText), VisibleLabel(pane.modDescriptionText), Ingredients(VisibleLabel(pane.modBitCostText)));
+                if (costed) pane.setData(schematic.data);
+                return Join(VisibleLabel(pane.descriptionText), VisibleLabel(pane.modDescriptionText), Ingredients(VisibleLabel(pane.modBitCostText)), bits);
             }
             return null;
+        }
+
+        // The bits the player has: those a recipe needs, or all of them. The list on screen can't be reached with the keyboard.
+        private static string OwnedBits(BitCost cost)
+        {
+            var counts = new List<string>();
+            foreach (char bit in BitType.BitOrder)
+            {
+                int count = BitLocker.GetBitCount(StatusScreensScreen.GO, bit);
+                if (cost == null ? count > 0 : cost.TryGetValue(bit, out int needed) && needed > 0)
+                    counts.Add(count + " " + (BitType.BitMap.TryGetValue(bit, out var type) ? Clean(type.Description) : bit.ToString()));
+            }
+            return counts.Count > 0 ? "You have " + string.Join(", ", counts) : cost == null ? "You have no bits" : null;
         }
 
         // Qud shows only by colour whether a skill is learned, affordable and allowed.
