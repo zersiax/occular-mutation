@@ -29,6 +29,7 @@ namespace OccularMutation
         private static string lastTotals;
         private static string lastPoints;
         private static string lastMode;
+        private static bool lastCybernetics;
         private static string lastFilter;
         private static BaseLineWithTooltip describedLine;
         private static int describedFrame;
@@ -47,8 +48,10 @@ namespace OccularMutation
                 pendingTitle = Join(pendingTitle, Label(sheet.nameText), Label(sheet.classText), Label(sheet.levelText).Replace(" ¯ ", ". ").Replace("#", " lb"));
             lastPoints = CharacterSheetSpeech.Points(___activeScreen);
             lastMode = CharacterSheetSpeech.Mode(___activeScreen);
+            // Qud keeps the cybernetics view when the sheet closes, but may open on the carried items, so Read names it on a body part.
+            lastCybernetics = ___activeScreen is InventoryAndEquipmentStatusScreen gear && gear.showCybernetics;
+            if (___activeScreen is InventoryAndEquipmentStatusScreen) lastMode = "Equipment";
             lastFilter = CharacterSheetSpeech.Filter(__instance, ___activeScreen);
-            // The Equipment tab's usual mode has the same name as the tab.
             pendingTitle = Join(pendingTitle, lastMode == "Equipment" ? null : lastMode, lastPoints, CharacterSheetSpeech.Load(___activeScreen));
             nextRead = 0;
         }
@@ -156,6 +159,15 @@ namespace OccularMutation
             var sheetTab = status ? CharacterSheetSpeech.Tab(statusWindow) : null;
             string points = status ? CharacterSheetSpeech.Points(sheetTab) : lastPoints;
             string mode = status ? CharacterSheetSpeech.Mode(sheetTab) : lastMode;
+            bool cybernetics = lastCybernetics;
+            if (sheetTab is InventoryAndEquipmentStatusScreen inventory)
+            {
+                cybernetics = inventory.showCybernetics;
+                var bodyPart = Slot(active);
+                mode = bodyPart == null && cybernetics == lastCybernetics ? lastMode
+                    : bodyPart?.showCybernetics ?? cybernetics ? "Cybernetics" : "Equipment";
+            }
+            bool changedMode = mode != lastMode || cybernetics != lastCybernetics;
             string filters = status ? CharacterSheetSpeech.Filter(statusWindow, sheetTab) : lastFilter;
             string changedPoints = points != lastPoints ? points : null;
             string description = active != descriptionFocus || pendingDescription == null ? null
@@ -163,7 +175,7 @@ namespace OccularMutation
                 : text.Contains(pendingName) ? pendingDescription : Join(pendingName, pendingDescription);
             // A focused filter button already says that it was turned on. In the Journal, these buttons choose the section.
             bool turnedOn = row?.FrameworkControl is FilterBarCategoryButton filterButton && filterButton.categoryEnabled && text != lastText;
-            string changedView = Join(mode != lastMode && !(turnedOn && sheetTab is JournalStatusScreen) ? mode : null,
+            string changedView = Join(changedMode && !(turnedOn && sheetTab is JournalStatusScreen) ? mode : null,
                 filters != lastFilter && !turnedOn ? filters : null);
             if (window != lastWindow || active != lastFocus || text != lastText || !string.IsNullOrEmpty(heading) || changedTotals != null ||
                 changedPoints != null || changedView.Length != 0 || description != null)
@@ -177,6 +189,7 @@ namespace OccularMutation
             lastTotals = totals;
             lastPoints = points;
             lastMode = mode;
+            lastCybernetics = cybernetics;
             lastFilter = filters;
             lastFocus = active;
             lastWindow = window;
@@ -192,6 +205,16 @@ namespace OccularMutation
             return null;
         }
 
+        // The focused body part on the Equipment tab, or null among the carried items.
+        private static EquipmentLineData Slot(NavigationContext active)
+        {
+            if (FocusedRow(active)?.FrameworkControl is EquipmentLine line && line.GetNavigationContext() is EquipmentLine.Context slot &&
+                slot.data?.bodyPart != null) return slot.data;
+            var list = CharacterCreationSpeech.FocusedList(active);
+            int index = list?.selectedPosition ?? -1;
+            return list != null && index >= 0 && index < list.length ? list.data[index] as EquipmentLineData : null;
+        }
+
         internal static string CurrentFocus()
         {
             if (lastFocus == null || lastFocus != NavigationController.instance.activeContext ||
@@ -203,7 +226,7 @@ namespace OccularMutation
             {
                 var tab = CharacterSheetSpeech.Tab(statusWindow);
                 // Rows don't say which of the two views they are in.
-                if (tab is InventoryAndEquipmentStatusScreen equipment && equipment.showCybernetics) view = CharacterSheetSpeech.Mode(tab);
+                if (Slot(lastFocus)?.showCybernetics == true) view = "Cybernetics";
                 // Only a row has details. On a tab, filter or search field, the panes still show the last row's.
                 detail = CharacterSheetSpeech.Details(FocusedRow(lastFocus)?.FrameworkControl, tab);
                 points = Join(CharacterSheetSpeech.Points(tab), CharacterSheetSpeech.Load(tab));

@@ -45,7 +45,6 @@ namespace OccularMutation
         {
             if (tab is JournalStatusScreen journal) return Clean(JournalScreen.GetTabDisplayName(journal.currentInfo.Name));
             if (tab is TinkeringStatusScreen tinkering) return tinkering.CurrentCategory == 0 ? "Build" : "Modifications";
-            if (tab is InventoryAndEquipmentStatusScreen inventory) return inventory.showCybernetics ? "Cybernetics" : "Equipment";
             return "";
         }
 
