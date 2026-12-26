@@ -51,9 +51,11 @@ namespace OccularMutation
         {
             if (!(tab is InventoryAndEquipmentStatusScreen) && !(tab is TinkeringStatusScreen)) return "";
             var names = new List<string>();
-            foreach (var category in sheet.filterBar.enabledCategories) names.Add(category == "*All" ? "All" : Clean(category));
+            foreach (var category in sheet.filterBar.enabledCategories) names.Add(Category(category));
             return "Filter: " + string.Join(", ", names);
         }
+
+        internal static string Category(string name) => name == "*All" ? "All" : Clean(name);
 
         // The focused row's own details. The sheet shows a pane for each list side by side, and does not always refresh
         // the pane when its first row changes, so this refreshes the row's pane and reads only that one.
@@ -70,7 +72,9 @@ namespace OccularMutation
                 mutation.GetNavigationContext() is CharacterMutationLine.Context power && power.data?.mutation != null)
             {
                 powers.HandleHighlightMutation(power.data);
-                return Label(powers.mutationsDetails);
+                // Shown as "[Physical Mutation]" and "RANK 3/10".
+                return Join(Label(powers.mutationTypeText).Trim('[', ']'), Label(powers.mutationRankText).Replace("RANK", "Rank").Replace("/", " of "),
+                    Label(powers.mutationsDetails));
             }
             if (row is SkillsAndPowersLine skill && tab is SkillsAndPowersStatusScreen skills &&
                 skill.GetNavigationContext() is SkillsAndPowersLine.Context node && node.data?.entry != null)
