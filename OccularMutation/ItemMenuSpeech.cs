@@ -158,9 +158,10 @@ namespace OccularMutation
             string filters = status ? CharacterSheetSpeech.Filter(statusWindow, sheetTab) : lastFilter;
             string changedPoints = points != lastPoints ? points : null;
             string description = active == descriptionFocus ? pendingDescription : null;
-            // A focused filter button already says that it was turned on or off.
-            bool onFilter = row?.FrameworkControl is FilterBarCategoryButton;
-            string changedView = onFilter ? "" : Join(mode != lastMode ? mode : null, filters != lastFilter ? filters : null);
+            // A focused filter button already says that it was turned on. In the Journal, these buttons choose the section.
+            bool turnedOn = row?.FrameworkControl is FilterBarCategoryButton filterButton && filterButton.categoryEnabled && text != lastText;
+            string changedView = Join(mode != lastMode && !(turnedOn && sheetTab is JournalStatusScreen) ? mode : null,
+                filters != lastFilter && !turnedOn ? filters : null);
             if (window != lastWindow || active != lastFocus || text != lastText || !string.IsNullOrEmpty(heading) || changedTotals != null ||
                 changedPoints != null || changedView.Length != 0 || description != null)
             {
