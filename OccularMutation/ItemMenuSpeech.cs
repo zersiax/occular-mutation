@@ -27,6 +27,7 @@ namespace OccularMutation
         private static string lastView;
         private static string lastPanel;
         private static string lastTotals;
+        private static string lastPoints;
         private static readonly List<UITextSkin> labels = new List<UITextSkin>();
         private static readonly List<string> parts = new List<string>();
 
@@ -36,8 +37,9 @@ namespace OccularMutation
             statusWindow = __instance;
             pendingTitle = Clean(___activeScreen?.GetTabString());
             if (___activeScreen is CharacterStatusScreen sheet)
-                pendingTitle = Join(pendingTitle, Label(sheet.nameText), Label(sheet.classText), Label(sheet.levelText).Replace(" ¯ ", ". ").Replace("#", " lb"),
-                    VisibleLabel(sheet.attributePointsText), VisibleLabel(sheet.mutationPointsText));
+                pendingTitle = Join(pendingTitle, Label(sheet.nameText), Label(sheet.classText), Label(sheet.levelText).Replace(" ¯ ", ". ").Replace("#", " lb"));
+            lastPoints = CharacterSheetSpeech.Points(___activeScreen);
+            pendingTitle = Join(pendingTitle, lastPoints);
             nextRead = 0;
         }
 
@@ -141,13 +143,17 @@ namespace OccularMutation
                 totals = TradeTotals(trade);
                 if (window == lastWindow && lastTotals != null && totals != lastTotals) changedTotals = totals;
             }
-            if (window != lastWindow || active != lastFocus || text != lastText || !string.IsNullOrEmpty(heading) || changedTotals != null)
+            // Points are spent through a popup, so lastPoints outlasts the reset that a popup causes above.
+            string points = status ? CharacterSheetSpeech.Points(CharacterSheetSpeech.Tab(statusWindow)) : lastPoints;
+            string changedPoints = points != lastPoints ? points : null;
+            if (window != lastWindow || active != lastFocus || text != lastText || !string.IsNullOrEmpty(heading) || changedTotals != null || changedPoints != null)
             {
-                string phrase = Join(heading, text, changedTotals);
+                string phrase = Join(heading, text, changedTotals, changedPoints);
                 if (phrase.Length > 0 && !SpeechWish.Announce(phrase, true)) return;
                 if (status) pendingTitle = null;
             }
             lastTotals = totals;
+            lastPoints = points;
             lastFocus = active;
             lastWindow = window;
             lastView = view;
@@ -186,7 +192,9 @@ namespace OccularMutation
             }
             else if (lastWindow is AbilityManagerScreen abilities) detail = VisibleLabel(abilities.rightSideDescriptionArea);
             else if (lastWindow is TradeScreen trade) detail = TradeTotals(trade);
-            return Join(lastPanel, lastText, detail);
+            string points = statusWindow != null && lastFocus.IsInside(statusWindow.screenGlobalContext)
+                ? CharacterSheetSpeech.Points(CharacterSheetSpeech.Tab(statusWindow)) : null;
+            return Join(lastPanel, lastText, detail, points);
         }
 
         // Holding Alt on an item opens its description, beside the equipped item it would replace.
@@ -239,7 +247,7 @@ namespace OccularMutation
                 PickGameObjectScreen.ShowContext ? Clean(item.GetListDisplayContext(XRL.The.Player)) : null, item.GetWeight() + " lb");
         }
 
-        private static string Label(UITextSkin text) => text == null ? "" : Clean(text.text);
+        internal static string Label(UITextSkin text) => text == null ? "" : Clean(text.text);
 
         private static string DescribeRow(IFrameworkControl control, NavigationContext active)
         {
@@ -324,7 +332,7 @@ namespace OccularMutation
             return "";
         }
 
-        private static string VisibleLabel(UITextSkin text) => text != null && text.isActiveAndEnabled ? Label(text) : "";
+        internal static string VisibleLabel(UITextSkin text) => text != null && text.isActiveAndEnabled ? Label(text) : "";
 
         internal static string Bits(XRL.World.Tinkering.BitCost cost)
         {
