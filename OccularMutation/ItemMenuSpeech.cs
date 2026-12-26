@@ -195,16 +195,19 @@ namespace OccularMutation
                 lastView != GameManager.Instance?.CurrentGameView) return null;
             string detail = null;
             string points = null;
+            string view = null;
             if (statusWindow != null && lastFocus.IsInside(statusWindow.screenGlobalContext))
             {
                 var tab = CharacterSheetSpeech.Tab(statusWindow);
+                // Rows don't say which of the two views they are in.
+                if (tab is InventoryAndEquipmentStatusScreen equipment && equipment.showCybernetics) view = CharacterSheetSpeech.Mode(tab);
                 // Only a row has details. On a tab, filter or search field, the panes still show the last row's.
                 detail = CharacterSheetSpeech.Details(FocusedRow(lastFocus)?.FrameworkControl, tab);
                 points = Join(CharacterSheetSpeech.Points(tab), CharacterSheetSpeech.Load(tab));
             }
             else if (lastWindow is AbilityManagerScreen abilities) detail = VisibleLabel(abilities.rightSideDescriptionArea);
             else if (lastWindow is TradeScreen trade) detail = TradeTotals(trade);
-            return Join(lastPanel, lastText, detail, points);
+            return Join(lastPanel, view, lastText, detail, points);
         }
 
         // Holding Alt on an item opens its description, beside the equipped item it would replace.
@@ -262,7 +265,7 @@ namespace OccularMutation
         {
             var part = slot.bodyPart;
             var item = slot.showCybernetics ? part.Cybernetics : part.Equipped ?? part.DefaultBehavior;
-            return Join(slot.showCybernetics ? "Cybernetics" : null, Clean(part.GetCardinalDescription()), part.Primary ? "Primary" : null,
+            return Join(Clean(part.GetCardinalDescription()), part.Primary ? "Primary" : null,
                 item == null ? "Empty" : item.DisplayNameOnlyStripped);
         }
 
