@@ -28,6 +28,8 @@ namespace OccularMutation
         private static string lastPanel;
         private static string lastTotals;
         private static string lastPoints;
+        private static string lastMode;
+        private static string lastFilter;
         private static readonly List<UITextSkin> labels = new List<UITextSkin>();
         private static readonly List<string> parts = new List<string>();
 
@@ -39,7 +41,10 @@ namespace OccularMutation
             if (___activeScreen is CharacterStatusScreen sheet)
                 pendingTitle = Join(pendingTitle, Label(sheet.nameText), Label(sheet.classText), Label(sheet.levelText).Replace(" ¯ ", ". ").Replace("#", " lb"));
             lastPoints = CharacterSheetSpeech.Points(___activeScreen);
-            pendingTitle = Join(pendingTitle, lastPoints);
+            lastMode = CharacterSheetSpeech.Mode(___activeScreen);
+            lastFilter = CharacterSheetSpeech.Filter(__instance, ___activeScreen);
+            // The Equipment tab's usual mode has the same name as the tab.
+            pendingTitle = Join(pendingTitle, lastMode == "Equipment" ? null : lastMode, lastPoints);
             nextRead = 0;
         }
 
@@ -141,17 +146,26 @@ namespace OccularMutation
                 totals = TradeTotals(trade);
                 if (window == lastWindow && lastTotals != null && totals != lastTotals) changedTotals = totals;
             }
-            // Points are spent through a popup, so lastPoints outlasts the reset that a popup causes above.
-            string points = status ? CharacterSheetSpeech.Points(CharacterSheetSpeech.Tab(statusWindow)) : lastPoints;
+            // Points are spent through a popup, so what a tab last said outlasts the reset that a popup causes above.
+            var sheetTab = status ? CharacterSheetSpeech.Tab(statusWindow) : null;
+            string points = status ? CharacterSheetSpeech.Points(sheetTab) : lastPoints;
+            string mode = status ? CharacterSheetSpeech.Mode(sheetTab) : lastMode;
+            string filters = status ? CharacterSheetSpeech.Filter(statusWindow, sheetTab) : lastFilter;
             string changedPoints = points != lastPoints ? points : null;
-            if (window != lastWindow || active != lastFocus || text != lastText || !string.IsNullOrEmpty(heading) || changedTotals != null || changedPoints != null)
+            // A focused filter button already says that it was turned on or off.
+            bool onFilter = row?.FrameworkControl is FilterBarCategoryButton;
+            string changedView = onFilter ? "" : Join(mode != lastMode ? mode : null, filters != lastFilter ? filters : null);
+            if (window != lastWindow || active != lastFocus || text != lastText || !string.IsNullOrEmpty(heading) || changedTotals != null ||
+                changedPoints != null || changedView.Length != 0)
             {
-                string phrase = Join(heading, text, changedTotals, changedPoints);
+                string phrase = Join(heading, changedView, text, changedTotals, changedPoints);
                 if (phrase.Length > 0 && !SpeechWish.Announce(phrase, true)) return;
                 if (status) pendingTitle = null;
             }
             lastTotals = totals;
             lastPoints = points;
+            lastMode = mode;
+            lastFilter = filters;
             lastFocus = active;
             lastWindow = window;
             lastView = view;

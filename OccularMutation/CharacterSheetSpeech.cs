@@ -27,6 +27,24 @@ namespace OccularMutation
             return "";
         }
 
+        // The part of a tab that its list is showing, where the tab has more than one.
+        internal static string Mode(IStatusScreen tab)
+        {
+            if (tab is JournalStatusScreen journal) return Clean(JournalScreen.GetTabDisplayName(journal.currentInfo.Name));
+            if (tab is TinkeringStatusScreen tinkering) return tinkering.CurrentCategory == 0 ? "Build" : "Modifications";
+            if (tab is InventoryAndEquipmentStatusScreen inventory) return inventory.showCybernetics ? "Cybernetics" : "Equipment";
+            return "";
+        }
+
+        // The categories an item list is limited to. The Journal uses the same bar to choose its section, which Mode names.
+        internal static string Filter(StatusScreensScreen sheet, IStatusScreen tab)
+        {
+            if (!(tab is InventoryAndEquipmentStatusScreen) && !(tab is TinkeringStatusScreen)) return "";
+            var names = new List<string>();
+            foreach (var category in sheet.filterBar.enabledCategories) names.Add(category == "*All" ? "All" : Clean(category));
+            return "Filter: " + string.Join(", ", names);
+        }
+
         // The focused row's own details. The sheet shows a pane for each list side by side, and does not always refresh
         // the pane when its first row changes, so this refreshes the row's pane and reads only that one.
         internal static string Details(IFrameworkControl row, IStatusScreen tab)
