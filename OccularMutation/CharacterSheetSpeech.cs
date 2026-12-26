@@ -149,6 +149,9 @@ namespace OccularMutation
         private static string Requirements(PowerEntry power, GameObject player)
         {
             var needs = new List<string>();
+            // Until the player has the skill, Qud offers that in place of the power.
+            if (power.ParentSkill != null && !power.IsSkillInitiatory && !player.HasSkill(power.ParentSkill.Class))
+                needs.Add("the " + Clean(power.ParentSkill.Name) + " skill" + Met(false));
             // Any one of these sets of attributes is enough.
             var sets = new List<string>();
             foreach (var set in power.requirements)
