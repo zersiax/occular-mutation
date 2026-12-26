@@ -23,7 +23,10 @@ namespace OccularMutation
         internal static string Points(IStatusScreen tab)
         {
             if (tab is CharacterStatusScreen attributes)
-                return Join(VisibleLabel(attributes.attributePointsText), VisibleLabel(attributes.mutationPointsText));
+                // For True Kin without mutations, Qud hides the mutation panel but still fills it in.
+                return Join(VisibleLabel(attributes.attributePointsText),
+                    StatusScreensScreen.GO != null && StatusScreensScreen.GO.IsTrueKin() && StatusScreen.GetMutationList(StatusScreensScreen.GO).Count == 0
+                        ? null : VisibleLabel(attributes.mutationPointsText));
             if (tab is SkillsAndPowersStatusScreen skills) return Label(skills.spText).Replace(" (SP)", "");
             return "";
         }
