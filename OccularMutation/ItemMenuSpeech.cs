@@ -299,9 +299,8 @@ namespace OccularMutation
             if (control is JournalLine note)
                 return Join(Expander(VisibleLabel(note.headerText)), VisibleLabel(note.text));
             if (control is MessageLogLine log) return Label(log.text);
-            if (control is SkillsAndPowersLine skill)
-                return skill.skillType.activeSelf ? Join(Label(skill.skillText), Label(skill.skillExpander) == "[+]" ? "Collapsed" : "Expanded",
-                    Label(skill.skillRightText)) : Label(skill.powerText);
+            if (control is SkillsAndPowersLine skill && skill.GetNavigationContext() is SkillsAndPowersLine.Context skillEntry)
+                return CharacterSheetSpeech.Skill(skillEntry.data);
             if (control is OptionsCheckboxControl check && check.data != null)
                 return Join(Clean(check.data.Title), check.data.Value ? "Checked" : "Unchecked");
             if (control is OptionsSliderControl slider && slider.data != null)

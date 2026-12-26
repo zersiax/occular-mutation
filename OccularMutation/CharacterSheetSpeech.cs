@@ -1,7 +1,11 @@
+using System.Collections.Generic;
 using Qud.UI;
+using XRL;
+using XRL.UI;
 using XRL.UI.Framework;
 using XRL.World;
 using XRL.World.Parts;
+using XRL.World.Skills;
 using static OccularMutation.ItemMenuSpeech;
 using static OccularMutation.SpokenText;
 
@@ -43,7 +47,8 @@ namespace OccularMutation
                 skill.GetNavigationContext() is SkillsAndPowersLine.Context node && node.data?.entry != null)
             {
                 skills.UpdateDetailsFromNode(node.data.entry);
-                return Join(Label(skills.learnedText), Label(skills.requirementsText), Label(skills.requiredSkillsText), Label(skills.detailsText));
+                // The row itself already says what the rest of the pane shows.
+                return Label(skills.detailsText);
             }
             if (row is TinkeringLine recipe && tab is TinkeringStatusScreen tinkering && tinkering.detailsLine != null &&
                 recipe.GetNavigationContext() is TinkeringLine.Context schematic && schematic.data != null && !schematic.data.category)
@@ -54,6 +59,80 @@ namespace OccularMutation
                 return Join(VisibleLabel(pane.descriptionText), VisibleLabel(pane.modDescriptionText), Ingredients(VisibleLabel(pane.modBitCostText)));
             }
             return null;
+        }
+
+        // Qud shows only by colour whether a skill is learned, affordable and allowed.
+        internal static string Skill(SkillsAndPowersLineData data)
+        {
+            var node = data?.entry;
+            var player = data?.go;
+            if (node == null || player == null) return "";
+            bool learned = node.IsLearned(player) == SPNode.LearnedStatus.Learned;
+            string state = learned ? "Learned" : "Not learned";
+            if (node.Skill == null)
+                return Join(Clean(node.Name), state, learned ? null : Cost(node.Power.Cost, node.Power.IsSkillInitiatory, player),
+                    learned ? null : Requirements(node.Power, player));
+            int powers = 0, known = 0;
+            foreach (var power in node.powers)
+            {
+                powers++;
+                if (power.IsLearned(player) == SPNode.LearnedStatus.Learned) known++;
+            }
+            return Join(Clean(node.Name), node.Expand ? "Expanded" : "Collapsed", state,
+                learned ? null : Cost(node.Skill.Cost, node.Skill.Initiatory, player),
+                learned || known > 0 ? known + " of " + powers + " powers learned" : null);
+        }
+
+        private static string Cost(int cost, bool initiation, GameObject player) =>
+            initiation ? "Learned only by initiation" : "Cost " + cost + (player.Stat("SP") >= cost ? ", affordable" : ", not enough points");
+
+        private static string Requirements(PowerEntry power, GameObject player)
+        {
+            var needs = new List<string>();
+            // Any one of these sets of attributes is enough.
+            var sets = new List<string>();
+            foreach (var set in power.requirements)
+            {
+                var attributes = new List<string>();
+                for (int i = 0; i < set.Attributes.Count; i++)
+                    // Some powers list a minimum of 0.
+                    if (set.Minimums[i] > 0) attributes.Add(set.Minimums[i] + " " + set.Attributes[i] + Met(player.BaseStat(set.Attributes[i]) >= set.Minimums[i]));
+                if (attributes.Count > 0) sets.Add(string.Join(" and ", attributes));
+            }
+            if (sets.Count > 0) needs.Add(string.Join(", or ", sets));
+            if (!string.IsNullOrEmpty(power.Requires))
+                foreach (var name in power.Requires.CachedCommaExpansion())
+                {
+                    // Powers learned by initiation come in order, which Qud doesn't list as a requirement.
+                    int index = power.IsSkillInitiatory ? power.ParentSkill.PowerList.IndexOf(power) : 0;
+                    if (index > 0 && SkillFactory.Factory.TryGetFirstEntry(name, out var before) && power.ParentSkill.PowerList[index - 1] == before) continue;
+                    needs.Add(Named(name, player, out bool has) + Met(has));
+                }
+            var excluded = new List<string>();
+            if (!string.IsNullOrEmpty(power.Exclusion))
+                foreach (var name in power.Exclusion.CachedCommaExpansion())
+                    excluded.Add(Named(name, player, out bool has) + (has ? ", which you have" : ""));
+            return Join(needs.Count == 0 ? null : "Requires " + string.Join("; ", needs),
+                excluded.Count == 0 ? null : "Not allowed with " + string.Join("; ", excluded));
+        }
+
+        private static string Met(bool met) => met ? ", met" : ", not met";
+
+        // A requirement names a skill, a power or a mutation.
+        private static string Named(string id, GameObject player, out bool has)
+        {
+            if (SkillFactory.Factory.TryGetFirstEntry(id, out var skill))
+            {
+                has = player.HasSkill(id);
+                return Clean(skill.Name);
+            }
+            if (MutationFactory.TryGetMutationEntry(id, out var mutation))
+            {
+                has = player.HasPart(mutation.Class);
+                return Clean(mutation.Name);
+            }
+            has = false;
+            return id;
         }
 
         // Qud compares an item it has no slot for with whatever is in the off hand, so a waterskin would be read with a torch.
