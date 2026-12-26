@@ -44,7 +44,7 @@ namespace OccularMutation
             lastMode = CharacterSheetSpeech.Mode(___activeScreen);
             lastFilter = CharacterSheetSpeech.Filter(__instance, ___activeScreen);
             // The Equipment tab's usual mode has the same name as the tab.
-            pendingTitle = Join(pendingTitle, lastMode == "Equipment" ? null : lastMode, lastPoints);
+            pendingTitle = Join(pendingTitle, lastMode == "Equipment" ? null : lastMode, lastPoints, CharacterSheetSpeech.Load(___activeScreen));
             nextRead = 0;
         }
 

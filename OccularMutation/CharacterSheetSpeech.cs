@@ -28,6 +28,15 @@ namespace OccularMutation
             return "";
         }
 
+        // The totals above the Equipment tab's item list.
+        internal static string Load(IStatusScreen tab)
+        {
+            var player = (tab as InventoryAndEquipmentStatusScreen)?.GO;
+            if (player == null) return null;
+            int drams = player.GetFreeDrams();
+            return Join("Carrying " + player.GetCarriedWeight() + " of " + player.GetMaxCarriedWeight() + " lb", drams + (drams == 1 ? " dram" : " drams") + " of water");
+        }
+
         // The part of a tab that its list is showing, where the tab has more than one.
         internal static string Mode(IStatusScreen tab)
         {
