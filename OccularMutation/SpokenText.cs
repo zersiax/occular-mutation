@@ -67,6 +67,9 @@ namespace OccularMutation
             return looseBits.Replace(text, match => BitNames(match.Value, true) ?? match.Value);
         }
 
+        internal static string WithoutBits(string text) => text == null ? null :
+            bitTag.Replace(text, match => BitNames(match.Groups[2].Value, false) == null ? match.Value : match.Groups[1].Value);
+
         // Null if any character isn't a bit in its own color.
         private static string BitNames(string marked, bool single)
         {

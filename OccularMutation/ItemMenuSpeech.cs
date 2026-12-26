@@ -364,7 +364,8 @@ namespace OccularMutation
                     return data.categoryName == "~<none>" ? "You don't have any schematics."
                         : Join(Clean(data.categoryName), data.categoryExpanded ? "Expanded" : "Collapsed", data.categoryCount + " entries");
                 if (data.mode == 1 && data.modObject == null) return "No applicable items";
-                string name = data.mode == 1 ? Clean(data.modObject.DisplayName) : Clean(data.data?.DisplayName);
+                // The bits an item breaks down into are easily taken for the cost, which follows its name.
+                string name = Clean(WithoutBits(data.mode == 1 ? data.modObject.DisplayName : data.data?.DisplayName));
                 return Join(name, Bits(data.cost));
             }
             if (control is QuestsLine quest)
