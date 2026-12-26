@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Qud.API;
 using Qud.UI;
 using XRL;
 using XRL.UI;
@@ -94,6 +95,17 @@ namespace OccularMutation
                     counts.Add(count + " " + (BitType.BitMap.TryGetValue(bit, out var type) ? Clean(type.Description) : bit.ToString()));
             }
             return counts.Count > 0 ? "You have " + string.Join(", ", counts) : cost == null ? "You have no bits" : null;
+        }
+
+        // Qud puts a dollar sign before every note and shows only by its colour whether the note can be traded.
+        // It also cuts notes short in a small window.
+        internal static string Note(IBaseJournalEntry entry)
+        {
+            if (entry is JournalRecipeNote recipe && recipe.Recipe != null)
+                return Join(Clean(recipe.Recipe.GetDisplayName()), "Ingredients: " + Clean(recipe.Recipe.GetIngredients()),
+                    "Effects: " + Clean(recipe.Recipe.GetDescription()));
+            return Join(entry.Has("sultanTombPropaganda") ? "Tomb engraving" : null, Clean(entry.GetDisplayText()),
+                entry is JournalMapNote place ? place.Tracked ? "Tracked" : "Not tracked" : null, entry.Tradable ? "Tradable" : null);
         }
 
         // Qud shows only by colour whether a skill is learned, affordable and allowed.

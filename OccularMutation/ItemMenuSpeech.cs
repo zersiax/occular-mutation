@@ -311,7 +311,8 @@ namespace OccularMutation
             if (control is QuestsLine quest)
                 return Join(Expander(Label(quest.titleText)), VisibleLabel(quest.giverText), VisibleLabel(quest.bodyText));
             if (control is JournalLine note)
-                return Join(Expander(VisibleLabel(note.headerText)), VisibleLabel(note.text));
+                return note.GetNavigationContext() is JournalLine.Context journal && journal.data?.entry != null
+                    ? CharacterSheetSpeech.Note(journal.data.entry) : Join(Expander(VisibleLabel(note.headerText)), VisibleLabel(note.text));
             if (control is MessageLogLine log) return Label(log.text);
             if (control is SkillsAndPowersLine skill && skill.GetNavigationContext() is SkillsAndPowersLine.Context skillEntry)
                 return CharacterSheetSpeech.Skill(skillEntry.data);
