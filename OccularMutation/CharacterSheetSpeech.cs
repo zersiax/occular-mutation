@@ -200,8 +200,9 @@ namespace OccularMutation
 
         // Qud compares an item it has no slot for with whatever is in the off hand, so a waterskin would be read with a torch.
         // Any item can be swung as an improvised weapon; like Qud's own equipment lists, this leaves those out.
+        // Food has its own weak damage, so it doesn't count as improvised.
         internal static bool Comparable(GameObject item) =>
             item.IsThrownWeapon || item.HasPart<Armor>() || item.HasPart<Shield>() || item.HasPart<MissileWeapon>() ||
-            item.HasPartDescendedFrom<ILightSource>() || item.GetPart<MeleeWeapon>()?.IsImprovisedWeapon() == false;
+            item.HasPartDescendedFrom<ILightSource>() || item.GetPart<MeleeWeapon>()?.IsImprovisedWeapon() == false && !item.GetBlueprint().DescendsFrom("Food");
     }
 }
