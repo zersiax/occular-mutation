@@ -199,7 +199,7 @@ namespace OccularMutation
                 var tab = CharacterSheetSpeech.Tab(statusWindow);
                 // Only a row has details. On a tab, filter or search field, the panes still show the last row's.
                 detail = CharacterSheetSpeech.Details(FocusedRow(lastFocus)?.FrameworkControl, tab);
-                points = CharacterSheetSpeech.Points(tab);
+                points = Join(CharacterSheetSpeech.Points(tab), CharacterSheetSpeech.Load(tab));
             }
             else if (lastWindow is AbilityManagerScreen abilities) detail = VisibleLabel(abilities.rightSideDescriptionArea);
             else if (lastWindow is TradeScreen trade) detail = TradeTotals(trade);

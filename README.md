@@ -230,7 +230,7 @@ Moving through any list reads the selected item and its position. Popups read th
 - **Inventory and containers** announce each category as you move into it.
 - **Item stats** that the game shows as symbols are read by name: armour as "AV 2, DV 0", weapons as "PV 6, damage 1d2+1", with the strength limit where the game shows one.
 - **Alt** on an item reads its description and, if you can wear or wield it, the equipped item it would replace. Keep Alt held while you move to hear each item's description after its name.
-- **Equipment** tells you the weight you carry, your limit and your drams of water when it opens, and reads each body part and what is in it. F4 repeats the selected slot.
+- **Equipment** tells you the weight you carry, your limit and your drams of water when it opens, and reads each body part and what is in it. F4 repeats the selected slot or item, then these totals.
 - **The character sheet** tabs read your attributes, skills, abilities, journal, quests, reputation with each faction and the message history. Attributes and Skills tell you how many points you have to spend when you open them and after you spend some. Each skill and power says whether you have learned it, what it costs, whether you can afford it, and which of its requirements you meet. In Attributes, Skills, Abilities and Tinkering, F4 adds the selected entry's details.
 - **Sections and filters** are named when they change: the section of the journal, building or modifying in Tinkering, equipment or cybernetics, and the categories a list is filtered to.
 - **Journal** notes say whether you can trade them, and locations whether you are tracking them. Enter on a location starts or stops tracking it.
