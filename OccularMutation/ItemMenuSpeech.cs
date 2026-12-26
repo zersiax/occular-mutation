@@ -34,6 +34,7 @@ namespace OccularMutation
         private static int describedFrame;
         private static NavigationContext descriptionFocus;
         private static string pendingDescription;
+        private static string pendingName;
         private static readonly List<UITextSkin> labels = new List<UITextSkin>();
         private static readonly List<string> parts = new List<string>();
 
@@ -157,7 +158,9 @@ namespace OccularMutation
             string mode = status ? CharacterSheetSpeech.Mode(sheetTab) : lastMode;
             string filters = status ? CharacterSheetSpeech.Filter(statusWindow, sheetTab) : lastFilter;
             string changedPoints = points != lastPoints ? points : null;
-            string description = active == descriptionFocus ? pendingDescription : null;
+            string description = active != descriptionFocus || pendingDescription == null ? null
+                // Most rows have just said the item's full name. An equipment slot leaves out its statistics.
+                : text.Contains(pendingName) ? pendingDescription : Join(pendingName, pendingDescription);
             // A focused filter button already says that it was turned on. In the Journal, these buttons choose the section.
             bool turnedOn = row?.FrameworkControl is FilterBarCategoryButton filterButton && filterButton.categoryEnabled && text != lastText;
             string changedView = Join(mode != lastMode && !(turnedOn && sheetTab is JournalStatusScreen) ? mode : null,
@@ -227,23 +230,31 @@ namespace OccularMutation
             describedLine = __instance;
             describedFrame = Time.frameCount;
             if (held) return;
-            string other = XRL.World.GameObject.Validate(compareGo) && compareGo.HasPart<XRL.World.Parts.Description>() ? Described(compareGo) : null;
-            string description = Join(Described(go), other == null ? null : "Compared with", other);
+            string other = XRL.World.GameObject.Validate(compareGo) && compareGo.HasPart<XRL.World.Parts.Description>() ? NamedDescription(compareGo) : null;
+            var info = Look.GenerateTooltipInformation(go);
+            string name = Clean(info.DisplayName);
+            string description = Join(Described(info), other == null ? null : "Compared with", other);
             var active = NavigationController.instance.activeContext;
             if (active == lastFocus)
             {
-                SpeechWish.Announce(description, true);
+                SpeechWish.Announce(Join(name, description), true);
                 return;
             }
             // Moving with Alt held opens the tooltip just before the new row is read, which would cut it off.
             descriptionFocus = active;
             pendingDescription = description;
+            pendingName = name;
         }
 
-        private static string Described(XRL.World.GameObject item)
+        private static string NamedDescription(XRL.World.GameObject item)
         {
             var info = Look.GenerateTooltipInformation(item);
-            return Join(Clean(info.DisplayName), Clean(info.SubHeader), Clean(info.WoundLevel), Clean(info.LongDescription));
+            return Join(Clean(info.DisplayName), Described(info));
+        }
+
+        private static string Described(Look.TooltipInformation info)
+        {
+            return Join(Clean(info.SubHeader), Clean(info.WoundLevel), Clean(info.LongDescription));
         }
 
         private static string RowLabels(FrameworkUnityScrollChild row)
