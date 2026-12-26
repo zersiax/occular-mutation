@@ -229,10 +229,10 @@ Moving through any list reads the selected item and its position. Popups read th
 
 - **Inventory and containers** announce each category as you move into it.
 - **Item stats** that the game shows as symbols are read by name: armour as "AV 2, DV 0", weapons as "PV 6, damage 1d2+1", with the strength limit where the game shows one.
-- **Alt** on an item reads its description and, if you can wear or wield it, the equipped item it would replace. Keep Alt held while you move to hear each item's description after its name.
+- **Alt** on an item reads its description and, if you can wear or wield it, the equipped item it would replace.
 - **Equipment** tells you the weight you carry, your limit and your drams of water when it opens, and reads each body part and what is in it. F4 repeats the selected slot or item, then these totals.
 - **The character sheet** tabs read your attributes, skills, abilities, journal, quests, reputation with each faction and the message history. Attributes and Skills tell you how many points you have to spend when you open them and after you spend some. Each skill and power says whether you have learned it, what it costs, whether you can afford it, and which of its requirements you meet. In Attributes, Skills, Abilities and Tinkering, F4 adds the selected entry's details.
-- **Sections and filters** are named when they change: the section of the journal, building or modifying in Tinkering, equipment or cybernetics, and the categories a list is filtered to.
+- **Sections and filters** are named when they change: the section of the journal, building or modifying in Tinkering, equipment or cybernetics, and the categories a list is filtered to. Press Ctrl+Tab in the Tinkering list to switch between building and modifying, or on Equipment to switch between equipment and cybernetics.
 - **Journal** notes say whether you can trade them, and locations whether you are tracking them. Enter on a location starts or stops tracking it.
 - **Tinkering** reads each recipe with its cost in words, such as "Cost 2 scrap metal, 1 scrap electronics", and F4 adds the description, which ingredients you have, and how many of the needed bits you have. On a category, F4 lists all your bits.
 - **Trading** marks each row and category as Theirs or Yours. Whenever the selection changes you hear the offer you are putting together, such as "Offer: theirs 11.43 drams, yours 1.75 drams. You would pay 10 drams. You have 96 drams." Nothing changes hands until you make the offer.
