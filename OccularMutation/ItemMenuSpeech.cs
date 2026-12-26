@@ -404,7 +404,7 @@ namespace OccularMutation
             var counts = new List<string>();
             foreach (char bit in XRL.World.Tinkering.BitType.BitOrder)
                 if (cost.TryGetValue(bit, out int count) && count > 0)
-                    counts.Add(count + " " + (XRL.World.Tinkering.BitType.BitMap.TryGetValue(bit, out var type) ? Clean(type.Description) : bit.ToString()));
+                    counts.Add(count + " " + BitName(bit));
             return counts.Count == 0 ? null : "Cost " + string.Join(", ", counts);
         }
 

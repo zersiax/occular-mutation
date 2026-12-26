@@ -29,7 +29,7 @@ namespace OccularMutation
             foreach (var part in new[] { title, contextTitle, message })
             {
                 if (string.IsNullOrWhiteSpace(part)) continue;
-                string text = ColorUtility.StripFormatting(part).Trim();
+                string text = ColorUtility.StripFormatting(SpokenText.NameBits(part)).Trim();
                 if (text.Length != 0 && !parts.Contains(text)) parts.Add(text);
             }
             open.Remove(__instance);

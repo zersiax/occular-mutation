@@ -107,7 +107,7 @@ namespace OccularMutation
             {
                 int count = BitLocker.GetBitCount(StatusScreensScreen.GO, bit);
                 if (cost == null ? count > 0 : cost.TryGetValue(bit, out int needed) && needed > 0)
-                    counts.Add(count + " " + (BitType.BitMap.TryGetValue(bit, out var type) ? Clean(type.Description) : bit.ToString()));
+                    counts.Add(count + " " + BitName(bit));
             }
             return counts.Count > 0 ? "You have " + string.Join(", ", counts) : cost == null ? "You have no bits" : null;
         }
