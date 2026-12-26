@@ -86,15 +86,13 @@ namespace OccularMutation
                 ? Join("Search", string.IsNullOrEmpty(search.inputText) ? "Blank" : search.inputText) : "";
             if (buttons.TryGetValue(active, out var button) && button != null && button.navigationContext == active)
                 text = Join(Clean(button.menuOption?.Description), "Button");
-            for (var context = active; context != null; context = context.parentContext)
+            var row = text.Length == 0 ? FocusedRow(active) : null;
+            if (row != null)
             {
-                if (text.Length != 0) break;
-                if (!rows.TryGetValue(context, out var row) || row == null || row.scrollContext != context) continue;
                 var owner = row.GetComponentInParent<WindowBase>();
                 if (owner != null) window = owner;
                 text = DescribeRow(row.FrameworkControl, active);
                 if (text.Length == 0) text = RowLabels(row);
-                break;
             }
             bool status = statusWindow != null && active != null && active.IsInside(statusWindow.screenGlobalContext);
             var list = CharacterCreationSpeech.FocusedList(active);
@@ -161,46 +159,39 @@ namespace OccularMutation
             lastText = text;
         }
 
+        private static FrameworkUnityScrollChild FocusedRow(NavigationContext active)
+        {
+            for (var context = active; context != null; context = context.parentContext)
+                if (rows.TryGetValue(context, out var row) && row != null && row.scrollContext == context) return row;
+            return null;
+        }
+
         internal static string CurrentFocus()
         {
             if (lastFocus == null || lastFocus != NavigationController.instance.activeContext ||
                 lastView != GameManager.Instance?.CurrentGameView) return null;
             string detail = null;
-            // Each status tab is a window of its own, so a focused row reports its tab rather than the tab container.
-            UnityEngine.Component tab = null;
-            if (lastWindow is StatusScreensScreen tabs && lastFocus.IsInside(tabs.screenGlobalContext))
-                tab = tabs.Screens[tabs.CurrentScreen % tabs.Screens.Count];
-            else if (lastWindow is CharacterStatusScreen || lastWindow is SkillsAndPowersStatusScreen || lastWindow is TinkeringStatusScreen)
-                tab = lastWindow;
-            if (tab != null)
+            string points = null;
+            if (statusWindow != null && lastFocus.IsInside(statusWindow.screenGlobalContext))
             {
-                var sheet = tab.GetComponent<CharacterStatusScreen>();
-                var skills = tab.GetComponent<SkillsAndPowersStatusScreen>();
-                var tinkering = tab.GetComponent<TinkeringStatusScreen>();
-                if (sheet != null)
-                    detail = Join(VisibleLabel(sheet.primaryAttributesDetails), VisibleLabel(sheet.secondaryAttributesDetails),
-                        VisibleLabel(sheet.resistanceAttributesDetails), VisibleLabel(sheet.mutationsDetails));
-                else if (skills != null)
-                    detail = Join(VisibleLabel(skills.learnedText), VisibleLabel(skills.requirementsText),
-                        VisibleLabel(skills.requiredSkillsText), VisibleLabel(skills.detailsText));
-                else if (tinkering?.detailsLine != null && tinkering.detailsLine.isActiveAndEnabled)
-                {
-                    var details = tinkering.detailsLine;
-                    detail = Join(VisibleLabel(details.descriptionText), VisibleLabel(details.modDescriptionText),
-                        Ingredients(VisibleLabel(details.modBitCostText)));
-                }
+                var tab = CharacterSheetSpeech.Tab(statusWindow);
+                // Only a row has details. On a tab, filter or search field, the panes still show the last row's.
+                detail = CharacterSheetSpeech.Details(FocusedRow(lastFocus)?.FrameworkControl, tab);
+                points = CharacterSheetSpeech.Points(tab);
             }
             else if (lastWindow is AbilityManagerScreen abilities) detail = VisibleLabel(abilities.rightSideDescriptionArea);
             else if (lastWindow is TradeScreen trade) detail = TradeTotals(trade);
-            string points = statusWindow != null && lastFocus.IsInside(statusWindow.screenGlobalContext)
-                ? CharacterSheetSpeech.Points(CharacterSheetSpeech.Tab(statusWindow)) : null;
             return Join(lastPanel, lastText, detail, points);
         }
 
         // Holding Alt on an item opens its description, beside the equipped item it would replace.
         // A tooltip under a resting mouse pointer is left alone.
         [HarmonyPrefix, HarmonyPatch(typeof(BaseLineWithTooltip), nameof(BaseLineWithTooltip.StartTooltip))]
-        private static void TooltipOpening(BaseLineWithTooltip __instance, out bool __state) => __state = __instance.tooltip == null;
+        private static void TooltipOpening(BaseLineWithTooltip __instance, XRL.World.GameObject go, ref XRL.World.GameObject compareGo, out bool __state)
+        {
+            __state = __instance.tooltip == null;
+            if (compareGo != null && go != null && !CharacterSheetSpeech.Comparable(go)) compareGo = null;
+        }
 
         [HarmonyPostfix, HarmonyPatch(typeof(BaseLineWithTooltip), nameof(BaseLineWithTooltip.StartTooltip))]
         private static void TooltipOpened(BaseLineWithTooltip __instance, XRL.World.GameObject go, XRL.World.GameObject compareGo, bool mousePosition, bool __state)

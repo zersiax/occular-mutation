@@ -229,9 +229,9 @@ Moving through any list reads the selected item and its position. Popups read th
 
 - **Inventory and containers** announce each category as you move into it.
 - **Item stats** that the game shows as symbols are read by name: armour as "AV 2, DV 0", weapons as "PV 6, damage 1d2+1", with the strength limit where the game shows one.
-- **Alt** on an item reads its description and the equipped item it would replace.
+- **Alt** on an item reads its description and, if you can wear or wield it, the equipped item it would replace.
 - **Equipment** reads each body part and what is in it. F4 repeats the selected slot.
-- **The character sheet** tabs read your attributes, skills, abilities, journal, quests, reputation with each faction and the message history. Attributes and Skills tell you how many points you have to spend when you open them and after you spend some. In Skills, Abilities and Tinkering, F4 adds the selected entry's details.
+- **The character sheet** tabs read your attributes, skills, abilities, journal, quests, reputation with each faction and the message history. Attributes and Skills tell you how many points you have to spend when you open them and after you spend some. In Attributes, Skills, Abilities and Tinkering, F4 adds the selected entry's details.
 - **Tinkering** reads each recipe with its cost in words, such as "Cost 2 scrap metal, 1 scrap electronics", and F4 adds the description and which ingredients you have.
 - **Trading** marks each row and category as Theirs or Yours. Whenever the selection changes you hear the offer you are putting together, such as "Offer: theirs 11.43 drams, yours 1.75 drams. You would pay 10 drams. You have 96 drams." Nothing changes hands until you make the offer.
 - **Conversations**, books, terminals, saved games and the mod manager are read too.
