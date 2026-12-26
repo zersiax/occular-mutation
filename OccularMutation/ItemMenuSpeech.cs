@@ -30,6 +30,10 @@ namespace OccularMutation
         private static string lastPoints;
         private static string lastMode;
         private static string lastFilter;
+        private static BaseLineWithTooltip describedLine;
+        private static int describedFrame;
+        private static NavigationContext descriptionFocus;
+        private static string pendingDescription;
         private static readonly List<UITextSkin> labels = new List<UITextSkin>();
         private static readonly List<string> parts = new List<string>();
 
@@ -77,6 +81,7 @@ namespace OccularMutation
                 lastFocus = null;
                 pendingFocus = null;
                 lastPanel = null;
+                pendingDescription = null;
                 return;
             }
             // Unity can move focus before a pooled row and its detail pane have rebound.
@@ -152,16 +157,19 @@ namespace OccularMutation
             string mode = status ? CharacterSheetSpeech.Mode(sheetTab) : lastMode;
             string filters = status ? CharacterSheetSpeech.Filter(statusWindow, sheetTab) : lastFilter;
             string changedPoints = points != lastPoints ? points : null;
+            string description = active == descriptionFocus ? pendingDescription : null;
             // A focused filter button already says that it was turned on or off.
             bool onFilter = row?.FrameworkControl is FilterBarCategoryButton;
             string changedView = onFilter ? "" : Join(mode != lastMode ? mode : null, filters != lastFilter ? filters : null);
             if (window != lastWindow || active != lastFocus || text != lastText || !string.IsNullOrEmpty(heading) || changedTotals != null ||
-                changedPoints != null || changedView.Length != 0)
+                changedPoints != null || changedView.Length != 0 || description != null)
             {
-                string phrase = Join(heading, changedView, text, changedTotals, changedPoints);
+                string phrase = Join(heading, changedView, text, changedTotals, changedPoints, description);
                 if (phrase.Length > 0 && !SpeechWish.Announce(phrase, true)) return;
                 if (status) pendingTitle = null;
             }
+            descriptionFocus = null;
+            pendingDescription = null;
             lastTotals = totals;
             lastPoints = points;
             lastMode = mode;
@@ -199,20 +207,33 @@ namespace OccularMutation
         }
 
         // Holding Alt on an item opens its description, beside the equipped item it would replace.
-        // A tooltip under a resting mouse pointer is left alone.
         [HarmonyPrefix, HarmonyPatch(typeof(BaseLineWithTooltip), nameof(BaseLineWithTooltip.StartTooltip))]
-        private static void TooltipOpening(BaseLineWithTooltip __instance, XRL.World.GameObject go, ref XRL.World.GameObject compareGo, out bool __state)
+        private static void TooltipOpening(XRL.World.GameObject go, ref XRL.World.GameObject compareGo)
         {
-            __state = __instance.tooltip == null;
             if (compareGo != null && go != null && !CharacterSheetSpeech.Comparable(go)) compareGo = null;
         }
 
         [HarmonyPostfix, HarmonyPatch(typeof(BaseLineWithTooltip), nameof(BaseLineWithTooltip.StartTooltip))]
-        private static void TooltipOpened(BaseLineWithTooltip __instance, XRL.World.GameObject go, XRL.World.GameObject compareGo, bool mousePosition, bool __state)
+        private static void TooltipOpened(BaseLineWithTooltip __instance, XRL.World.GameObject go, XRL.World.GameObject compareGo, bool mousePosition)
         {
-            if (!__state || mousePosition || __instance.tooltip == null || go == null) return;
+            // A tooltip under a resting mouse pointer is left alone, but doesn't keep Alt from reading the same row.
+            if (mousePosition || __instance.tooltip == null || go == null) return;
+            // On a gamepad, Qud asks for the tooltip again in every frame that the button is held.
+            bool held = __instance == describedLine && Time.frameCount - describedFrame <= 1;
+            describedLine = __instance;
+            describedFrame = Time.frameCount;
+            if (held) return;
             string other = XRL.World.GameObject.Validate(compareGo) && compareGo.HasPart<XRL.World.Parts.Description>() ? Described(compareGo) : null;
-            SpeechWish.Announce(Join(Described(go), other == null ? null : "Compared with", other), true);
+            string description = Join(Described(go), other == null ? null : "Compared with", other);
+            var active = NavigationController.instance.activeContext;
+            if (active == lastFocus)
+            {
+                SpeechWish.Announce(description, true);
+                return;
+            }
+            // Moving with Alt held opens the tooltip just before the new row is read, which would cut it off.
+            descriptionFocus = active;
+            pendingDescription = description;
         }
 
         private static string Described(XRL.World.GameObject item)
