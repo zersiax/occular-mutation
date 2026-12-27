@@ -84,7 +84,12 @@ namespace OccularMutation
             bool walking = NearbyNavigation.Walking();
             string where = null, here = null;
             if (newZone)
-                where = ExplorationSpeech.Location(cell);
+            {
+                // Qud usually logs the name of the zone as you arrive, and the log is read as well.
+                string name = Clean(cell.ParentZone.DisplayName);
+                bool logged = name.Length > 0 && messages.Exists(line => line.IndexOf(name, StringComparison.OrdinalIgnoreCase) >= 0);
+                where = ExplorationSpeech.Location(cell, !logged);
+            }
             else if (moved && world && !walking)
                 where = WorldMapSpeech.NotesAt(cell);
             else if (moved && !world && !walking)

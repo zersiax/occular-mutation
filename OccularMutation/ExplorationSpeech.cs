@@ -58,10 +58,10 @@ namespace OccularMutation
         // These only read, so Qud's tutorial filter does not apply to them.
         private static bool Down(string command) => ControlManager.isCommandDown(command, skipTutorialCheck: true);
 
-        internal static string Location(Cell cell)
+        internal static string Location(Cell cell, bool named = true)
         {
             var zone = cell.ParentZone;
-            return Join(Clean(zone.DisplayName), "Column " + (cell.X + 1) + ", row " + (cell.Y + 1),
+            return Join(named ? Clean(zone.DisplayName) : null, "Column " + (cell.X + 1) + ", row " + (cell.Y + 1),
                 zone.IsWorldMap() ? WorldMapSpeech.Describe(cell) : null);
         }
 
