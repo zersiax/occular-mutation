@@ -89,10 +89,12 @@ namespace OccularMutation
             return rank;
         }
 
+        internal static bool IsPlant(GameObjectBlueprint blueprint) => blueprint.DescendsFrom("Plant") || blueprint.DescendsFrom("Fungus");
+
         private static Rank? Kind(GameObject obj)
         {
             var blueprint = obj.GetBlueprint();
-            if (blueprint.DescendsFrom("Plant") || blueprint.DescendsFrom("Fungus")) return Rank.Background;
+            if (IsPlant(blueprint)) return Rank.Background;
             if (obj.IsWall() || blueprint.DescendsFrom("Walkway")) return null;
             if (blueprint.DescendsFrom("Sign") || obj.HasPart<Shrine>() || obj.HasPart<Campfire>() || obj.HasPart<SmartuseLooks>()) return Rank.Landmark;
             if (obj.HasPart<Container>()) return Rank.Goods;

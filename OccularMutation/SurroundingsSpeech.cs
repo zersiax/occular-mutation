@@ -30,6 +30,8 @@ namespace OccularMutation
         private static readonly TimeSpan unheardFor = TimeSpan.FromSeconds(0.4);
         private static DateTime lastDue, lastRead;
         private static bool hurried;
+        private static readonly SpaceText.Tracker space = new SpaceText.Tracker();
+        private static readonly Dictionary<string, bool> walls = new Dictionary<string, bool>();
         private static readonly List<object> justTold = new List<object>();
         private static Zone lastZone;
         private static GameObject lastPlayer;
@@ -56,6 +58,7 @@ namespace OccularMutation
             memory.Clear();
             LightSpeech.Reset();
             GroundSpeech.Reset();
+            space.Reset();
         }
 
         internal static void Due()
@@ -105,6 +108,7 @@ namespace OccularMutation
             {
                 memory.Clear();
                 GroundSpeech.Reset();
+                space.Reset();
             }
             else if (now - lastRead < unheardFor) justTold.ForEach(memory.Forget);
             justTold.Clear();
@@ -114,17 +118,56 @@ namespace OccularMutation
             lastZone = zone;
             long turn = Calendar.TotalTimeTicks;
             var lines = new List<string>();
+            bool important = false;
             // The world map is always drawn in full, so coming down from it starts afresh.
             if (zone.IsWorldMap() || !Options.GetOptionBool(LightSpeech.LightOption)) LightSpeech.Reset();
             else LightSpeech.Changes(cell, player, memory, turn, lines);
             bool moved = arrived || movedX != 0 || movedY != 0;
-            if (!zone.IsWorldMap() && moved) ReadGround(cell, player, turn, lines);
-            if (!zone.IsWorldMap()) ReadThings(cell, player, movedX, movedY, turn, moved, lines);
+            if (!zone.IsWorldMap() && moved)
+            {
+                important = ReadSpace(cell, lines);
+                ReadGround(cell, player, turn, lines);
+            }
+            if (!zone.IsWorldMap()) important |= ReadThings(cell, player, movedX, movedY, turn, moved, lines);
             ReadTime(zone, lines);
             lastX = cell.X;
             lastY = cell.Y;
             lastWorld = zone.IsWorldMap();
-            Say(SurroundingsText.Sentences(lines), player);
+            Say(SurroundingsText.Sentences(lines), player, important);
+        }
+
+        // Returns whether there was anything to say.
+        private static bool ReadSpace(Cell cell, List<string> lines)
+        {
+            var detail = Level;
+            bool outside = cell.ParentZone.IsOutside();
+            string text = space.Enter(SpaceAt(cell), outside, detail == Detail.Brief || NearbyNavigation.Guiding(cell));
+            if (text == null || detail == Detail.Off || NearbyNavigation.Walking()) return false;
+            lines.Add(text);
+            return true;
+        }
+
+        internal static SpaceText.Space SpaceAt(Cell cell) =>
+            SpaceText.Read((x, y) => Tile(cell.ParentZone.GetCell(x, y)), cell.X, cell.Y, cell.ParentZone.IsOutside());
+
+        private static SpaceText.Tile Tile(Cell cell)
+        {
+            if (cell == null) return SpaceText.Tile.Edge;
+            if (!cell.IsExplored()) return SpaceText.Tile.Unseen;
+            var tile = SpaceText.Tile.Open;
+            foreach (var obj in cell.Objects)
+            {
+                if (obj.Render?.Visible != true) continue;
+                if (obj.HasPart("Door")) return SpaceText.Tile.Door;
+                if (!walls.TryGetValue(obj.Blueprint, out bool wall))
+                {
+                    var blueprint = obj.GetBlueprint();
+                    // Solid trees count as walls in the game, but a wood is open ground.
+                    walls[obj.Blueprint] = wall = blueprint.IsWall() && !ThingSpeech.IsPlant(blueprint);
+                }
+                if (wall) tile = SpaceText.Tile.Wall;
+            }
+            return tile;
         }
 
         private static void ReadGround(Cell cell, GameObject player, long turn, List<string> lines)
@@ -135,10 +178,11 @@ namespace OccularMutation
             if (Level >= Detail.Standard && !NearbyNavigation.Guiding(cell) && !NearbyNavigation.Walking()) lines.AddRange(said);
         }
 
-        private static void ReadThings(Cell cell, GameObject player, int movedX, int movedY, long turn, bool moved, List<string> lines)
+        // Returns whether there is danger.
+        private static bool ReadThings(Cell cell, GameObject player, int movedX, int movedY, long turn, bool moved, List<string> lines)
         {
             var detail = Level;
-            if (detail == Detail.Off) return;
+            if (detail == Detail.Off) return false;
             // Guidance reads the remaining distance after each step, so leave room for it.
             if (NearbyNavigation.Guiding(cell)) detail = Detail.Brief;
             // Danger can come closer while the player waits, and matters on an automatic walk too.
@@ -157,6 +201,7 @@ namespace OccularMutation
                 }
             }
             lines.InsertRange(0, dangers);
+            return dangers.Count > 0;
         }
 
         // Each new part of the day, and the plain word for it when the player arrives in a place.
@@ -178,13 +223,13 @@ namespace OccularMutation
             if (!lines.Contains(forecast)) lines.Add(forecast);
         }
 
-        private static void Say(string text, GameObject player)
+        private static void Say(string text, GameObject player, bool important)
         {
             if (text == null) return;
             var manager = GameManager.Instance;
             manager?.uiQueue?.queueTask(() =>
             {
-                if (manager.CurrentGameView == Options.StageViewID && player == The.Player) SpeechWish.AnnounceSurroundings(text);
+                if (manager.CurrentGameView == Options.StageViewID && player == The.Player) SpeechWish.AnnounceSurroundings(text, important);
             });
         }
     }

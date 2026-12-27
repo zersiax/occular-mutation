@@ -32,6 +32,7 @@ internal static class SurroundingsChecks
         Places();
         Things();
         Paths();
+        Spaces();
         Console.WriteLine(failed == 0 ? "All checks passed." : failed + " failed.");
         return failed == 0 ? 0 : 1;
     }
@@ -171,6 +172,131 @@ internal static class SurroundingsChecks
         string[] slope = { "_.....", "._....", ".._...", "..._..", "...._.", "....._" };
         Same("a sloping path", "northwest to southeast", SurroundingsText.Trace((x, y) => At(slope, x, y) == '_', 2, 2).Runs);
         Same("a patch has no direction", null, SurroundingsText.Trace((x, y) => x >= 0 && x < 3 && y >= 0 && y < 3, 1, 1).Runs);
+    }
+
+    private static SpaceText.Tile Plan(string[] map, int x, int y)
+    {
+        switch (At(map, x, y))
+        {
+            case ' ': return SpaceText.Tile.Edge;
+            case 'f': // a fence
+            case '#': return SpaceText.Tile.Wall;
+            case '+': return SpaceText.Tile.Door;
+            case '?': return SpaceText.Tile.Unseen;
+            default: return SpaceText.Tile.Open;
+        }
+    }
+
+    private static SpaceText.Space Space(string[] map, int x, int y, bool outside = false) => SpaceText.Read((a, b) => Plan(map, a, b), x, y, outside);
+
+    // Walks along a row and lists what is said, with the column it is said in.
+    private static string Walk(string[] map, int row, int from, int to, bool outside, bool brief = false)
+    {
+        var tracker = new SpaceText.Tracker();
+        var said = new List<string>();
+        for (int x = from; x != to + Math.Sign(to - from); x += Math.Sign(to - from))
+        {
+            string text = tracker.Enter(Space(map, x, row, outside), outside, brief);
+            if (text != null) said.Add(x + " " + text);
+        }
+        return string.Join(" | ", said);
+    }
+
+    // Walks along a row and back in one go.
+    private static string Back(string[] map, int row, int from, int to)
+    {
+        var tracker = new SpaceText.Tracker();
+        var said = new List<string>();
+        for (int i = 0; i <= 2 * (to - from); i++)
+        {
+            int x = to - Math.Abs(to - from - i);
+            string text = tracker.Enter(Space(map, x, row), false, false);
+            if (text != null) said.Add(x + " " + text);
+        }
+        return string.Join(" | ", said);
+    }
+
+    private static readonly string[] hall0 = { "########", "#......#", "+......?", "#......#", "########" };
+
+    private static void Spaces()
+    {
+        Same("from the Joppa road into the west hut", "6 Doorway, east to west | 5 Small room, 3 by 3. One exit, door east", Walk(joppa, 6, 11, 4, true));
+        Same("and out again", "4 Small room, 3 by 3. One exit, door east | 6 Doorway, east to west | 7 Open, wall west | 11 Open all round", Walk(joppa, 6, 4, 11, true));
+
+        string[] cave =
+        {
+            "####################",
+            "######.#############",
+            "######.######......#",
+            "#...........%......#".Replace('%', '.'),
+            "#############......#",
+            "####################"
+        };
+        Same("a corridor with a side passage into a room",
+            "2 Corridor, east to west | 6 Opening, north | 13 Room, 6 by 3. One exit, gap west", Walk(cave, 3, 2, 17, false));
+        Same("its dead end", "Dead end. The way back is east", Space(cave, 1, 3).Text);
+        Same("a side passage ends", "Dead end. The way back is south", Space(cave, 6, 1).Text);
+        Same("turning round at a dead end", "4 Corridor, east to west | 1 Dead end. The way back is east", Walk(cave, 3, 4, 1, false));
+        Same("Brief keeps dead ends", "1 Dead end. The way back is east", Walk(cave, 3, 4, 1, false, true));
+
+        string[] dark = { "???????", "?.....?", "?.....?", "?.....?", "???????" };
+        Same("a space whose edges are dark", "Open all round", Space(dark, 3, 2).Text);
+        string[] bend =
+        {
+            "###############",
+            "#......########",
+            "######..#######",
+            "#######..######",
+            "########..#####",
+            "########..#####",
+            "########..#####",
+            "########..#####",
+            "#####.......###",
+            "###############"
+        };
+        Same("a winding cave leads on both ways", "Passage, south and west", Space(bend, 7, 2).Text);
+        string[] fork3 =
+        {
+            "########.#######",
+            "########.#######",
+            "#######..#######",
+            "########..######",
+            "#...........####",
+            "###..###..######",
+            "########...#####",
+            "#########..#####",
+            "#########..#####",
+            "################"
+        };
+        Same("a corridor crossing another", "Corridor, north to south; east and west", Space(fork3, 8, 4).Text + "; " + string.Join(" and ", Space(fork3, 8, 4).Openings));
+        SpaceText.Way Way(int from, int to) => new SpaceText.Way { From = from, To = to };
+        Same("a fork names each way", "Junction, north, south and west", SpaceText.Describe(new List<SpaceText.Way> { Way(0, 0), Way(4, 4), Way(6, 6) }));
+        Same("one side open", "Open north to southeast, way west", SpaceText.Describe(new List<SpaceText.Way> { Way(0, 3), Way(6, 6) }));
+        Same("a gap in a wall", "Open, wall northeast to southeast, way east", SpaceText.Describe(new List<SpaceText.Way> { Way(4, 0), Way(2, 2) }));
+        string[] side = { "#.........", "#.........", "#.........", "#.........", "#.........", "#.........", "#........." };
+        Same("beside a wall in the open", "Open, wall west", Space(side, 1, 3, true).Text);
+        // The part beyond the bend is only seen on the way, as in a cave by torchlight.
+        string[] later = (string[])hall0.Clone();
+        var walk = new SpaceText.Tracker();
+        Same("a room half seen", "Room, at least 6 by 3. One exit, door west", walk.Enter(Space(later, 2, 2), false, false));
+        later[2] = "+......+";
+        Same("another way out waits a step", null, walk.Enter(Space(later, 3, 2), false, false));
+        Same("and is then announced", "2 exits: door east, door west", walk.Enter(Space(later, 4, 2), false, false));
+        Same("once", null, walk.Enter(Space(later, 5, 2), false, false));
+        string[] hall = { "########", "#......#", "#......?", "#......#", "########" };
+        Same("a room with an unseen corner", "Room, at least 6 by 3. No way out in sight", Space(hall, 3, 2).Text);
+        string[] twoDoors = { "##++##", "#....#", "#....#", "#....#", "##+###" };
+        Same("a double door is one exit", "Small room, 4 by 3. 2 exits: door north, door south", Space(twoDoors, 2, 2).Text);
+        Same("each half of it leads the same way", "Doorway, north to south", Space(twoDoors, 2, 0).Text);
+        string[] sides = { "#######", "#.....+", "#.....#", "#.....+", "#######" };
+        Same("doors on one side are counted", "Room, 5 by 3. 2 exits: 2 doors east", Space(sides, 2, 2).Text);
+        string[] bent = { "########", "#..#####", "#..#####", "#..#####", "#......#", "#......+", "########" };
+        Same("an irregular hut outdoors", "Enclosed space, 6 by 5. One exit, door southeast", Space(bent, 1, 1, true).Text);
+        Same("stepping into the doorway and back names the room once", "2 Room, 5 by 3. 2 exits: 2 doors east | 6 Doorway, east to west", Back(sides, 1, 2, 6));
+
+        string[] field = { "......", "......", "......" };
+        Same("outdoors", "Open all round", Space(field, 2, 1, true).Text);
+        Same("walking outdoors says nothing", "", Walk(field, 1, 0, 5, true));
     }
 
     private static void Things()

@@ -8,6 +8,6 @@
     <LangVersion>latest</LangVersion>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="SurroundingsChecks.cs;..\OccularMutation\SurroundingsText.cs" />
+    <Compile Include="SurroundingsChecks.cs;..\OccularMutation\SurroundingsText.cs;..\OccularMutation\SpaceText.cs" />
   </ItemGroup>
 </Project>
