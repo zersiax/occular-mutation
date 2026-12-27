@@ -2,6 +2,9 @@ using System;
 using System.Collections.Generic;
 using OccularMutation;
 using Band = OccularMutation.SurroundingsText.Band;
+using Detail = OccularMutation.SurroundingsText.Detail;
+using Rank = OccularMutation.SurroundingsText.Rank;
+using Sight = OccularMutation.SurroundingsText.Sight;
 
 internal static class SurroundingsChecks
 {
@@ -26,6 +29,8 @@ internal static class SurroundingsChecks
         Light();
         Time();
         Memory();
+        Places();
+        Things();
         Console.WriteLine(failed == 0 ? "All checks passed." : failed + " failed.");
         return failed == 0 ? 0 : 1;
     }
@@ -103,5 +108,61 @@ internal static class SurroundingsChecks
         Check("a thing that stays in range isn't repeated", !memory.Fresh(door, 200));
         Check("nor soon after it is left behind", !memory.Fresh(door, 250));
         Check("but it is after 50 turns away", memory.Fresh(door, 251));
+    }
+
+    private static void Places()
+    {
+        Same("a place on both axes", "3 east, 2 north", SurroundingsText.Offset(3, -2));
+        Same("the player's square", "here", SurroundingsText.Offset(0, 0));
+        Same("a stretch to one side", "4 to 11 west", SurroundingsText.Extent(-11, -4, -3, 5));
+        Same("a stretch on both axes", "1 east, 2 to 4 south", SurroundingsText.Extent(1, 1, 2, 4));
+        Same("a stretch around the player", "all around", SurroundingsText.Extent(-3, 3, -3, 3));
+    }
+
+    private static Sight See(Rank rank, string name, int x, int y) => new Sight { Rank = rank, Name = name, X = x, Y = y, Key = new object() };
+
+    // Says what one step would, and remembers it.
+    private static string Step(List<Sight> sights, Detail detail, SurroundingsText.Memory memory, long turn)
+    {
+        var said = new List<string>();
+        foreach (var mention in SurroundingsText.Mentions(sights, detail, memory, turn))
+        {
+            if (said.Count == SurroundingsText.Limit(detail)) break;
+            said.Add(mention.Text);
+            foreach (var key in mention.Keys) memory.Tell(key, turn);
+        }
+        return SurroundingsText.Sentences(said);
+    }
+
+    private static void Things()
+    {
+        var sights = new List<Sight> { See(Rank.Goods, "chest", 0, -6), See(Rank.Landmark, "sign", 4, 0), See(Rank.Exit, "door", -5, -2), See(Rank.Furnishing, "chair", 9, 9) };
+        for (int x = -11; x <= -4; x++) sights.Add(See(Rank.Background, "watervine", x, 0));
+        Same("Brief names the way out", "Door, 5 west, 2 north.", Step(sights, Detail.Brief, new SurroundingsText.Memory(), 0));
+        Same("Standard adds landmarks and goods", "Door, 5 west, 2 north. Sign, 4 east. Chest, 6 north.", Step(sights, Detail.Standard, new SurroundingsText.Memory(), 0));
+        Same("Full adds the background", "Door, 5 west, 2 north. Sign, 4 east. Chest, 6 north. Watervine, 8 together, 4 to 11 west.",
+            Step(sights, Detail.Full, new SurroundingsText.Memory(), 0));
+        Same("Off says nothing", null, Step(sights, Detail.Off, new SurroundingsText.Memory(), 0));
+
+        var memory = new SurroundingsText.Memory();
+        var chairs = new List<Sight> { See(Rank.Furnishing, "chair", 2, 0), See(Rank.Furnishing, "chair", 0, 1), See(Rank.Furnishing, "chair", 3, 3) };
+        for (int i = 0; i < 3; i++) chairs.Add(See(Rank.Exit, "door", i + 1, -3));
+        Same("a step says at most three things", "Door, 1 east, 3 north. Door, 2 east, 3 north. Door, 3 east, 3 north.", Step(chairs, Detail.Standard, memory, 0));
+        Same("the rest follow on the next step", "Chair, 3 of them, nearest 1 south.", Step(chairs, Detail.Standard, memory, 1));
+        Same("and nothing is said twice", null, Step(chairs, Detail.Standard, memory, 2));
+
+        memory = new SurroundingsText.Memory();
+        var acid = new List<Sight>();
+        for (int x = 3; x <= 6; x++) acid.Add(See(Rank.Danger, "acid", x, 0));
+        acid.Add(See(Rank.Exit, "door", 1, 1));
+        Same("danger comes first, once for a pool", "Danger, acid, 3 east.", Step(acid, Detail.Brief, memory, 0));
+        foreach (var sight in acid) sight.X--;
+        Same("then the rest", "Door, 1 south.", Step(acid, Detail.Brief, memory, 1));
+        foreach (var sight in acid) sight.X--;
+        Same("and again one step away", "Danger, acid, 1 east.", Step(acid, Detail.Brief, memory, 2));
+        Same("but only once", null, Step(acid, Detail.Brief, memory, 3));
+
+        Same("an unknown setting is Standard", Detail.Standard, SurroundingsText.ParseDetail("?"));
+        Same("the levels go round", Detail.Off, SurroundingsText.NextDetail(Detail.Full));
     }
 }

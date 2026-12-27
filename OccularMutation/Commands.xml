@@ -43,4 +43,7 @@
   <command ID="OccularMutationToggleSounds" DisplayText="Toggle movement sounds" Category="Accessibility" Layer="Adventure">
     <keyboardBind Key="F10"/>
   </command>
+  <command ID="OccularMutationDetail" DisplayText="Change how much of the surroundings is described" Category="Accessibility" Layer="Adventure">
+    <keyboardBind Modifier="shift" Key="F10"/>
+  </command>
 </commands>

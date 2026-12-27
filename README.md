@@ -158,6 +158,7 @@ These keys are listed under Accessibility in the game's Key Bindings, where you 
 | Shift+F7 | How far you can go in each of the eight directions, and what stops you: a wall, a creature, the zone edge, darkness or ground out of sight. |
 | F8 | Your current target and its wounds, then the creatures within eight squares, nearest first, with where they are, how hurt they are and how they feel about you. |
 | F10 | Turn footstep and wall sounds on or off. |
+| Shift+F10 | Change how much of your surroundings is described as you walk: off, brief, standard or full. |
 
 Occular Mutation never uses the Insert key, so your screen reader keeps it.
 
@@ -188,7 +189,14 @@ The game's own **numpad 0** autoexplore is very useful too: it walks around the 
 - **Messages.** Everything the game writes in its message log is read as it appears.
 - **Your health.** You hear a warning when your health drops to half and again at a quarter. New and ended status effects, such as being on fire or stuck, are announced too.
 - **New zones.** Entering a zone announces where you are.
-- **Time of day.** Outdoors and on the world map you hear each new part of the day in Qud's words and in plain ones, such as "Hindsun, mid-afternoon". Around dawn and dusk you also hear what the light will do: "Jeweled Dusk, early evening. Light starts to fail in about 10 turns. Full dark in about 90 turns."
+- **Things around you.** As you walk you hear what comes near, with where it is: "Door, 5 west, 2 north. Sign, 4 east. Chest, 6 north." Danger comes first, such as "Danger, acid, 2 east", and again when it is one step away. Each thing is named once, until you have been away from it for a while. Shift+F10 chooses how much you hear:
+  - **Brief** names one thing per step: danger, doors and stairs.
+  - **Standard** names up to three, and adds landmarks such as signs, shrines and campfires, containers, items and furniture.
+  - **Full** names up to five from further away, and adds large groups of plants, such as "Watervine, 14 together, 4 to 11 west".
+  - **Off** names nothing.
+
+  While you walk automatically you only hear of danger, and while you are being guided you hear the brief level.
+- **Time of day.** Outdoors and on the world map you hear each new part of the day in Qud's words and in plain ones, such as "Hindsun, mid-afternoon". Around dawn and dusk you also hear what the light will do: "Jeweled Dusk, early evening. Light starts to fail in about 10 turns. Full dark in about 90 turns." Underground, new parts of the day are only announced at the full level of description.
 - **Light.** When the light changes you hear how far you can see before darkness, and what lights the way: "Dark beyond 4 squares, lit by your torch", "Dim. You see about 38 squares" or "Full daylight". Going underground, total darkness and blindness are announced too. In the dark you also hear of lights further off, such as "Light in the dark, 9 east, 2 north, torch sconce".
 
 Press F4 at any time to hear the last thing again.
@@ -248,6 +256,7 @@ Under Options, Accessibility:
 
 - **Footstep and wall sounds**, on or off. F10 does the same.
 - **Announce creatures coming into view**: hostile ones, all, or none.
+- **Describe surroundings while walking**: off, brief, standard or full. Shift+F10 does the same.
 - **Announce changes in light**, on or off.
 - **Announce the time of day**, on or off.
 

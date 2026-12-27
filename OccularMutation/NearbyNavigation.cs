@@ -23,7 +23,7 @@ namespace OccularMutation
             "OccularMutationNext", "OccularMutationPrevious", "OccularMutationNextCategory", "OccularMutationPreviousCategory", "OccularMutationGuide", "OccularMutationWhere"
         };
 
-        private enum Kind { Tutorial, Creature, Item, Exit, Point, Note, Place }
+        internal enum Kind { Tutorial, Creature, Item, Exit, Point, Note, Place }
 
         internal static readonly string[] Categories = { "Everything", "Creatures", "Items", "Doors and stairs", "Points of interest", "Map notes" };
         private const string WorldCategory = "Known locations";
@@ -104,7 +104,7 @@ namespace OccularMutation
         internal static class ReadOnlyCommands
         {
             private static readonly HashSet<string> allowed = new HashSet<string>(SpeechOnlyCommands)
-                { "OccularMutationStatus", "OccularMutationSurroundings", "OccularMutationScan", "OccularMutationCreatures", "OccularMutationToggleSounds" };
+                { "OccularMutationStatus", "OccularMutationSurroundings", "OccularMutationScan", "OccularMutationCreatures", "OccularMutationToggleSounds", "OccularMutationDetail" };
             private static readonly System.Reflection.FieldInfo instance = AccessTools.Field(typeof(TutorialManager), "instance");
             private static readonly System.Reflection.FieldInfo showingPopup = AccessTools.Field(typeof(TutorialManager), "ShowingPopup");
 
@@ -386,7 +386,7 @@ namespace OccularMutation
             return result;
         }
 
-        private static Kind? Classify(GameObject obj)
+        internal static Kind? Classify(GameObject obj)
         {
             if (obj.IsCreature) return Kind.Creature;
             if (obj.HasPart("StairsUp") || obj.HasPart("StairsDown") || obj.HasPart("Door")) return Kind.Exit;
@@ -396,7 +396,7 @@ namespace OccularMutation
         }
 
         // Moving things count only while in view; fixtures stay listed once their square has been seen.
-        private static bool Seen(Cell cell, GameObject obj, bool needsSight)
+        internal static bool Seen(Cell cell, GameObject obj, bool needsSight)
         {
             if (cell.IsVisible() && cell.IsLit()) return obj == null || obj.IsVisible();
             if (needsSight || !cell.IsExplored()) return false;
@@ -429,6 +429,8 @@ namespace OccularMutation
             }
             return result;
         }
+
+        internal static bool Guiding(Cell from) => tracked?.Available(from) == true;
 
         internal static string Review(Cell from)
         {

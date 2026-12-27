@@ -44,6 +44,9 @@ namespace OccularMutation
                 queued.RemoveAll(line => now - line.Key > unheardFor);
                 if (interrupt) phrase = WithUnheard(phrase, queued.ConvertAll(line => line.Value), unheardFirst);
                 session.Speak(phrase, interrupt);
+                // An urgent line must be heard out, so nothing about the surroundings may cut it off.
+                if (interrupt) otherSince = DateTime.MinValue;
+                else if (otherSince == null) otherSince = now;
                 if (!interrupt && carry) queued.Add(new KeyValuePair<DateTime, string>(now, phrase));
                 lastPhrase = phrase;
                 return true;
@@ -56,6 +59,17 @@ namespace OccularMutation
                 Debug.LogWarning("[OccularMutation] Speech unavailable: " + error.Message);
                 return false;
             }
+        }
+
+        // When something else was first said after the last line about the surroundings, or null if nothing was.
+        private static DateTime? otherSince = DateTime.MinValue;
+
+        // Each step can describe the surroundings anew. The new line cuts off the last one, which is about a square the
+        // player has left, but waits its turn behind anything else that may still be being read.
+        internal static void AnnounceSurroundings(string phrase)
+        {
+            bool cut = otherSince == null || DateTime.UtcNow - otherSince.Value <= unheardFor;
+            if (Announce(phrase, cut, carry: false, unheardFirst: true)) otherSince = null;
         }
 
         // One action often logs a message or shows a tutorial prompt and then moves focus a few

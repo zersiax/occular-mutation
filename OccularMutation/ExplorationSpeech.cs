@@ -31,6 +31,11 @@ namespace OccularMutation
                 SpeechWish.Announce(enabled ? "Movement sounds on" : "Movement sounds off", true);
                 return;
             }
+            if (Down("OccularMutationDetail"))
+            {
+                SpeechWish.Announce("Surroundings: " + SurroundingsSpeech.NextDetail(), true);
+                return;
+            }
             string command = Down("OccularMutationStatus") ? "status" : Down("OccularMutationSurroundings") ? "adjacent"
                 : Down("OccularMutationScan") ? "scan" : Down("OccularMutationCreatures") ? "creatures" : null;
             if (command == null) return;
@@ -97,13 +102,7 @@ namespace OccularMutation
             return names.Count == 0 ? "No active effects" : "Effects: " + string.Join(", ", names);
         }
 
-        internal static string Offset(int x, int y)
-        {
-            if (x == 0 && y == 0) return "here";
-            string horizontal = x == 0 ? "" : Math.Abs(x) + (x < 0 ? " west" : " east");
-            string vertical = y == 0 ? "" : Math.Abs(y) + (y < 0 ? " north" : " south");
-            return horizontal.Length == 0 ? vertical : vertical.Length == 0 ? horizontal : horizontal + ", " + vertical;
-        }
+        internal static string Offset(int x, int y) => SurroundingsText.Offset(x, y);
 
         internal static string VisibleTile(Cell cell) => TileName(cell, true);
 

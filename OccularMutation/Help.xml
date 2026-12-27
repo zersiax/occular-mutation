@@ -24,6 +24,7 @@ Occular Mutation speaks the game through your screen reader. These keys work whi
 ~OccularMutationRepeat repeats the last announcement, or reads the open popup, the focused row with its details, the Sifrah slot, or the tutorial instruction.
 ~OccularMutationToggleSounds turns footstep and wall sounds on or off. A splash means open liquid; a knock means something solid stopped you.
 Qud names the items you walk over. Hostile creatures are announced when they come into view; Options, Accessibility can announce every creature or none.
+~OccularMutationDetail changes how much of your surroundings is described as you walk: off, brief, standard or full.
 Changes in light are announced with how far you can see before darkness and what lights the way. Outdoors and on the world map, each new part of the day is announced too.
 
 {{W|Qud's own keys}}

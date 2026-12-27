@@ -6,6 +6,7 @@ using XRL;
 using XRL.Core;
 using XRL.UI;
 using XRL.World;
+using Detail = OccularMutation.SurroundingsText.Detail;
 using GameObject = XRL.World.GameObject;
 
 namespace OccularMutation
@@ -16,10 +17,20 @@ namespace OccularMutation
     [HasModSensitiveStaticCache]
     internal static class SurroundingsSpeech
     {
+        internal const string DetailOption = "OptionOccularMutationSurroundings";
         internal const string TimeOption = "OptionOccularMutationTime";
         private static bool registered, due;
         private static string lastPeriod;
         private static bool lastWorld;
+        private static int lastX, lastY;
+
+        // While steps follow each other this closely, wait for a pause, but no longer than the second time.
+        private static readonly TimeSpan pause = TimeSpan.FromSeconds(0.25), longestWait = TimeSpan.FromSeconds(0.5);
+        // A line cut off sooner than this wasn't heard.
+        private static readonly TimeSpan unheardFor = TimeSpan.FromSeconds(0.4);
+        private static DateTime lastDue, lastRead;
+        private static bool hurried;
+        private static readonly List<object> justTold = new List<object>();
         private static Zone lastZone;
         private static GameObject lastPlayer;
         private static readonly SurroundingsText.Memory memory = new SurroundingsText.Memory();
@@ -40,11 +51,28 @@ namespace OccularMutation
             lastPlayer = null;
             lastPeriod = null;
             lastWorld = false;
+            lastX = lastY = -1;
+            justTold.Clear();
             memory.Clear();
             LightSpeech.Reset();
         }
 
-        internal static void Due() => due = true;
+        internal static void Due()
+        {
+            var now = DateTime.UtcNow;
+            hurried = now - lastDue < pause;
+            lastDue = now;
+            due = true;
+        }
+
+        private static Detail Level => SurroundingsText.ParseDetail(Options.GetOption(DetailOption, "Standard"));
+
+        internal static Detail NextDetail()
+        {
+            var next = SurroundingsText.NextDetail(Level);
+            Options.SetOption(DetailOption, next.ToString());
+            return next;
+        }
 
         private static void AfterRender(XRLCore core, ScreenBuffer buffer)
         {
@@ -52,11 +80,14 @@ namespace OccularMutation
             var player = The.Player;
             var cell = player?.CurrentCell;
             if (cell?.ParentZone == null || cell.ParentZone != The.ActiveZone) return;
+            var now = DateTime.UtcNow;
+            // Held arrow keys would otherwise start a new line on every step and finish none of them.
+            if (hurried && !NearbyNavigation.Walking() && now - lastDue < pause && now - lastRead < longestWait) return;
             due = false;
             // An error here would stop the game from drawing.
             try
             {
-                Read(player, cell);
+                Read(player, cell, now);
             }
             catch (Exception error)
             {
@@ -64,11 +95,16 @@ namespace OccularMutation
             }
         }
 
-        private static void Read(GameObject player, Cell cell)
+        private static void Read(GameObject player, Cell cell, DateTime now)
         {
             var zone = cell.ParentZone;
             if (player != lastPlayer) Reset();
-            if (zone != lastZone) memory.Clear();
+            bool arrived = zone != lastZone;
+            if (arrived) memory.Clear();
+            else if (now - lastRead < unheardFor) justTold.ForEach(memory.Forget);
+            justTold.Clear();
+            lastRead = now;
+            int movedX = arrived || lastX < 0 ? 0 : cell.X - lastX, movedY = arrived || lastX < 0 ? 0 : cell.Y - lastY;
             lastPlayer = player;
             lastZone = zone;
             long turn = Calendar.TotalTimeTicks;
@@ -76,9 +112,36 @@ namespace OccularMutation
             // The world map is always drawn in full, so coming down from it starts afresh.
             if (zone.IsWorldMap() || !Options.GetOptionBool(LightSpeech.LightOption)) LightSpeech.Reset();
             else LightSpeech.Changes(cell, player, memory, turn, lines);
+            if (!zone.IsWorldMap()) ReadThings(cell, player, movedX, movedY, turn, arrived || movedX != 0 || movedY != 0, lines);
             ReadTime(zone, lines);
+            lastX = cell.X;
+            lastY = cell.Y;
             lastWorld = zone.IsWorldMap();
             Say(SurroundingsText.Sentences(lines), player);
+        }
+
+        private static void ReadThings(Cell cell, GameObject player, int movedX, int movedY, long turn, bool moved, List<string> lines)
+        {
+            var detail = Level;
+            if (detail == Detail.Off) return;
+            // Guidance reads the remaining distance after each step, so leave room for it.
+            if (NearbyNavigation.Guiding(cell)) detail = Detail.Brief;
+            // Danger can come closer while the player waits, and matters on an automatic walk too.
+            bool dangerOnly = !moved || NearbyNavigation.Walking();
+            var dangers = new List<string>();
+            int left = SurroundingsText.Limit(detail);
+            foreach (var mention in SurroundingsText.Mentions(ThingSpeech.Sights(cell, player, detail, movedX, movedY), detail, memory, turn))
+            {
+                bool danger = mention.Rank == SurroundingsText.Rank.Danger;
+                if (left-- <= 0 || (dangerOnly && !danger)) break;
+                (danger ? dangers : lines).Add(mention.Text);
+                foreach (var key in mention.Keys)
+                {
+                    memory.Tell(key, turn);
+                    justTold.Add(key);
+                }
+            }
+            lines.InsertRange(0, dangers);
         }
 
         // Each new part of the day, and the plain word for it when the player arrives in a place.
@@ -87,7 +150,7 @@ namespace OccularMutation
         {
             bool world = zone.IsWorldMap();
             // The last period stays as it was underground, so that a new one is announced on the way out.
-            if (!world && !zone.IsOutside()) return;
+            if (!world && !zone.IsOutside() && Level != Detail.Full) return;
             string period = Calendar.GetTime();
             bool arrived = lastPeriod == null || (lastWorld && !world);
             bool changed = !arrived && period != lastPeriod;
@@ -95,7 +158,7 @@ namespace OccularMutation
             if (!Options.GetOptionBool(TimeOption)) return;
             if (arrived && !world) lines.Add(SurroundingsText.PlainTime(period));
             if (changed) lines.Add(SurroundingsText.Period(period));
-            if (world || (!arrived && !changed)) return;
+            if (!zone.IsOutside() || world || (!arrived && !changed)) return;
             string forecast = SurroundingsText.Forecast(LightSpeech.TurnOfDay);
             if (!lines.Contains(forecast)) lines.Add(forecast);
         }
@@ -106,7 +169,7 @@ namespace OccularMutation
             var manager = GameManager.Instance;
             manager?.uiQueue?.queueTask(() =>
             {
-                if (manager.CurrentGameView == Options.StageViewID && player == The.Player) SpeechWish.Announce(text, false);
+                if (manager.CurrentGameView == Options.StageViewID && player == The.Player) SpeechWish.AnnounceSurroundings(text);
             });
         }
     }
