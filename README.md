@@ -187,7 +187,7 @@ The game's own **numpad 0** autoexplore is very useful too: it walks around the 
 
 - **Footsteps.** Each step plays a footstep, or a splash when you walk through liquid. Walking into a wall or other solid object plays a dull knock, and the game usually says what stopped you. F10 turns these sounds off.
 - **What you walk past.** The game itself says what you pass, such as "You pass by a torch". If you turn on the game's terse messages option, which leaves that line out, Occular Mutation says "Here: torch" instead.
-- **Creatures coming into view.** Hostile creatures are announced with where they are, for example "In view: snapjaw scavenger, hostile, 4 east, 1 north". Settings can include every creature, or turn this off.
+- **Creatures coming into view.** Hostile creatures are announced with where they are, for example "In view: snapjaw scavenger, hostile, 4 east, 1 north". When a hostile creature slips out of view you hear where it was: "Lost sight of snapjaw scavenger, last 6 east". Settings can include every creature, or turn this off.
 - **Messages.** Everything the game writes in its message log is read as it appears.
 - **Your health.** You hear a warning when your health drops to half and again at a quarter. New and ended status effects, such as being on fire or stuck, are announced too.
 - **New zones.** Entering a zone announces where you are.

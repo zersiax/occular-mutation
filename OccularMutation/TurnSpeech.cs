@@ -27,6 +27,7 @@ namespace OccularMutation
             lastZone = null;
             lastEffects = new List<string>();
             lastSeen = new HashSet<GameObject>();
+            hostiles.Clear();
         }
 
         internal static int HealthBand(int value, int maximum)
@@ -126,6 +127,8 @@ namespace OccularMutation
 
         internal const string SightingsOption = "OptionOccularMutationSightings";
         private static HashSet<GameObject> lastSeen = new HashSet<GameObject>();
+        // Where each hostile creature in view was last seen.
+        private static readonly Dictionary<GameObject, Cell> hostiles = new Dictionary<GameObject, Cell>();
 
         // Creatures that came into view since the last turn. Qud names a creature itself when it
         // stops autoexplore or autowalk, so those already in this turn's messages are left out.
@@ -144,10 +147,39 @@ namespace OccularMutation
                     arrivals.Add(obj);
             }
             lastSeen = seen;
-            if (arrivals.Count == 0) return null;
+            string lost = mode == "Off" ? null : Lost(cell, seen, newZone, messages);
+            hostiles.Clear();
+            foreach (var obj in seen) if (obj.IsHostileTowards(player)) hostiles[obj] = obj.CurrentCell;
+            if (arrivals.Count == 0) return lost;
             arrivals.Sort((a, b) => a.DistanceTo(player).CompareTo(b.DistanceTo(player)));
-            return Sighting(arrivals.ConvertAll(obj => obj.DisplayNameOnlyStripped + (obj.IsHostileTowards(player) ? ", hostile, " : ", ") +
-                ExplorationSpeech.Offset(obj.CurrentCell.X - cell.X, obj.CurrentCell.Y - cell.Y)));
+            return Join(lost, Sighting(arrivals.ConvertAll(obj => obj.DisplayNameOnlyStripped + (obj.IsHostileTowards(player) ? ", hostile, " : ", ") +
+                ExplorationSpeech.Offset(obj.CurrentCell.X - cell.X, obj.CurrentCell.Y - cell.Y))));
+        }
+
+        // Hostile creatures that are still about but can't be seen any more. Qud says so itself about the current target.
+        private static string Lost(Cell cell, HashSet<GameObject> seen, bool newZone, List<string> messages)
+        {
+            if (newZone) return null;
+            var lost = new List<string>();
+            foreach (var entry in hostiles)
+            {
+                var obj = entry.Key;
+                if (seen.Contains(obj) || obj == Sidebar.CurrentTarget || !obj.IsValid() || obj.IsInGraveyard() ||
+                    obj.CurrentCell?.ParentZone != cell.ParentZone) continue;
+                string name = obj.DisplayNameOnlyStripped;
+                if (messages.Exists(line => line.IndexOf(name, StringComparison.OrdinalIgnoreCase) >= 0)) continue;
+                lost.Add(name + ", last " + ExplorationSpeech.Offset(entry.Value.X - cell.X, entry.Value.Y - cell.Y));
+            }
+            return LostSight(lost);
+        }
+
+        internal static string LostSight(List<string> creatures)
+        {
+            const int shown = 3;
+            if (creatures.Count == 0) return null;
+            var parts = creatures.GetRange(0, Math.Min(shown, creatures.Count));
+            if (creatures.Count > shown) parts.Add((creatures.Count - shown) + " more");
+            return "Lost sight of " + string.Join("; ", parts);
         }
 
         internal static string Sighting(List<string> creatures)
