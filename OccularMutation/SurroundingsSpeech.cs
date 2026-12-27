@@ -22,10 +22,12 @@ namespace OccularMutation
         private static bool registered, due;
         private static string lastPeriod;
         private static bool lastWorld;
-        private static int lastX, lastY;
+        private static int lastX, lastY, walked;
 
         // While steps follow each other this closely, wait for a pause, but no longer than the second time.
         private static readonly TimeSpan pause = TimeSpan.FromSeconds(0.25), longestWait = TimeSpan.FromSeconds(0.5);
+        // The shortest automatic walk, in steps, that ends with a summary.
+        private const int SummaryAfter = 2;
         // A line cut off sooner than this wasn't heard.
         private static readonly TimeSpan unheardFor = TimeSpan.FromSeconds(0.4);
         private static DateTime lastDue, lastRead;
@@ -54,6 +56,7 @@ namespace OccularMutation
             lastPeriod = null;
             lastWorld = false;
             lastX = lastY = -1;
+            walked = 0;
             justTold.Clear();
             memory.Clear();
             LightSpeech.Reset();
@@ -123,12 +126,22 @@ namespace OccularMutation
             if (zone.IsWorldMap() || !Options.GetOptionBool(LightSpeech.LightOption)) LightSpeech.Reset();
             else LightSpeech.Changes(cell, player, memory, turn, lines);
             bool moved = arrived || movedX != 0 || movedY != 0;
-            if (!zone.IsWorldMap() && moved)
+            bool walking = NearbyNavigation.Walking();
+            if (!zone.IsWorldMap())
             {
-                important = ReadSpace(cell, lines);
-                ReadGround(cell, player, turn, lines);
+                // After an automatic walk, one summary stands in for what each of its steps would have said.
+                bool ended = !walking && walked >= SummaryAfter && Level != Detail.Off;
+                var steps = ended ? new List<string>() : lines;
+                if (moved)
+                {
+                    important = ReadSpace(cell, steps);
+                    ReadGround(cell, player, turn, steps);
+                }
+                important |= ReadThings(cell, player, movedX, movedY, turn, moved && !ended, lines) || ended;
+                if (ended) Summarise(cell, player, turn, lines);
             }
-            if (!zone.IsWorldMap()) important |= ReadThings(cell, player, movedX, movedY, turn, moved, lines);
+            if (!walking) walked = 0;
+            else if (moved) walked++;
             ReadTime(zone, lines);
             lastX = cell.X;
             lastY = cell.Y;
@@ -153,7 +166,7 @@ namespace OccularMutation
             var here = SpaceAt(cell);
             lines.Add(here.Text);
             if (here.Openings.Count > 0) lines.Add("Opening, " + string.Join(" and ", here.Openings));
-            GroundSpeech.Describe(cell, player, lines);
+            if (detail > Detail.Brief) GroundSpeech.Describe(cell, player, lines);
             var keys = new List<object>();
             var things = SurroundingsText.Mentions(ThingSpeech.Sights(cell, player, detail, 0, 0, allWater: true), detail, new SurroundingsText.Memory(), 0);
             for (int i = 0; i < things.Count && i < limit; i++)
@@ -162,6 +175,18 @@ namespace OccularMutation
                 keys.AddRange(things[i].Keys);
             }
             return keys;
+        }
+
+        private static void Summarise(Cell cell, GameObject player, long turn, List<string> lines)
+        {
+            var place = new List<string>();
+            foreach (var key in DescribePlace(cell, player, Level, SurroundingsText.Limit(Level), place))
+            {
+                memory.Tell(key, turn);
+                justTold.Add(key);
+            }
+            // A danger just announced is in the summary as well.
+            foreach (string line in place) if (!lines.Contains(line)) lines.Add(line);
         }
 
         // Returns whether there was anything to say.
