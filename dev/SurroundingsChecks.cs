@@ -31,6 +31,7 @@ internal static class SurroundingsChecks
         Memory();
         Places();
         Things();
+        Paths();
         Console.WriteLine(failed == 0 ? "All checks passed." : failed + " failed.");
         return failed == 0 ? 0 : 1;
     }
@@ -132,6 +133,44 @@ internal static class SurroundingsChecks
             foreach (var key in mention.Keys) memory.Tell(key, turn);
         }
         return SurroundingsText.Sentences(said);
+    }
+
+    // The middle of Qud's Joppa map, columns 27 to 47 and rows 5 to 16: # is a wall, + a door and _ the dirt path.
+    private static readonly string[] joppa =
+    {
+        "##____#...#___####...",
+        ".######.##+##........",
+        "..........___________",
+        "........______..##...",
+        "...##f#.______..#ooo#",
+        "..##__#.._____..#ooo_",
+        "..#___+_________+..._",
+        "..##__#.______..##__#",
+        "...####.._____...#...",
+        ".........____........",
+        "...####.._____...o...",
+        "..##__#.._____......."
+    };
+
+    private static char At(string[] map, int x, int y) => y < 0 || y >= map.Length || x < 0 || x >= map[y].Length ? ' ' : map[y][x];
+
+    private static void Paths()
+    {
+        Func<int, int, bool> path = (x, y) => At(joppa, x, y) == '_' || At(joppa, x, y) == '+';
+        var road = SurroundingsText.Trace(path, 11, 9);
+        Same("the road runs north to south", "north to south", road.Runs);
+        Same("without branches", null, SurroundingsText.PathBranches(road));
+        Same("the crossing between the huts", "Path crosses here: north, south, east, west", SurroundingsText.PathBranches(SurroundingsText.Trace(path, 11, 6)));
+        string[] turn = { "..........", ".________.", "........_.", "........_.", "........_.", "........_.", "........_." };
+        Func<int, int, bool> lane = (x, y) => At(turn, x, y) == '_';
+        Same("a lane along a row", "east to west", SurroundingsText.Trace(lane, 3, 1).Runs);
+        Same("and down a column", "north to south", SurroundingsText.Trace(lane, 8, 5).Runs);
+        string[] tee = { "...._....", "...._....", "...._....", "_________" , "........." };
+        Func<int, int, bool> fork = (x, y) => At(tee, x, y) == '_';
+        Same("a side path", "Path branches north", SurroundingsText.PathBranches(SurroundingsText.Trace(fork, 4, 3)));
+        string[] slope = { "_.....", "._....", ".._...", "..._..", "...._.", "....._" };
+        Same("a sloping path", "northwest to southeast", SurroundingsText.Trace((x, y) => At(slope, x, y) == '_', 2, 2).Runs);
+        Same("a patch has no direction", null, SurroundingsText.Trace((x, y) => x >= 0 && x < 3 && y >= 0 && y < 3, 1, 1).Runs);
     }
 
     private static void Things()

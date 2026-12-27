@@ -55,6 +55,7 @@ namespace OccularMutation
             justTold.Clear();
             memory.Clear();
             LightSpeech.Reset();
+            GroundSpeech.Reset();
         }
 
         internal static void Due()
@@ -100,7 +101,11 @@ namespace OccularMutation
             var zone = cell.ParentZone;
             if (player != lastPlayer) Reset();
             bool arrived = zone != lastZone;
-            if (arrived) memory.Clear();
+            if (arrived)
+            {
+                memory.Clear();
+                GroundSpeech.Reset();
+            }
             else if (now - lastRead < unheardFor) justTold.ForEach(memory.Forget);
             justTold.Clear();
             lastRead = now;
@@ -112,12 +117,22 @@ namespace OccularMutation
             // The world map is always drawn in full, so coming down from it starts afresh.
             if (zone.IsWorldMap() || !Options.GetOptionBool(LightSpeech.LightOption)) LightSpeech.Reset();
             else LightSpeech.Changes(cell, player, memory, turn, lines);
-            if (!zone.IsWorldMap()) ReadThings(cell, player, movedX, movedY, turn, arrived || movedX != 0 || movedY != 0, lines);
+            bool moved = arrived || movedX != 0 || movedY != 0;
+            if (!zone.IsWorldMap() && moved) ReadGround(cell, player, turn, lines);
+            if (!zone.IsWorldMap()) ReadThings(cell, player, movedX, movedY, turn, moved, lines);
             ReadTime(zone, lines);
             lastX = cell.X;
             lastY = cell.Y;
             lastWorld = zone.IsWorldMap();
             Say(SurroundingsText.Sentences(lines), player);
+        }
+
+        private static void ReadGround(Cell cell, GameObject player, long turn, List<string> lines)
+        {
+            // Keep following the ground when nothing is said, so that the next change is a real one.
+            var said = new List<string>();
+            GroundSpeech.Changes(cell, player, turn, said);
+            if (Level >= Detail.Standard && !NearbyNavigation.Guiding(cell) && !NearbyNavigation.Walking()) lines.AddRange(said);
         }
 
         private static void ReadThings(Cell cell, GameObject player, int movedX, int movedY, long turn, bool moved, List<string> lines)
