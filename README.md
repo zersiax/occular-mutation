@@ -188,6 +188,7 @@ The game's own **numpad 0** autoexplore is very useful too: it walks around the 
 - **Messages.** Everything the game writes in its message log is read as it appears.
 - **Your health.** You hear a warning when your health drops to half and again at a quarter. New and ended status effects, such as being on fire or stuck, are announced too.
 - **New zones.** Entering a zone announces where you are.
+- **Time of day.** Outdoors and on the world map you hear each new part of the day in Qud's words and in plain ones, such as "Hindsun, mid-afternoon". Around dawn and dusk you also hear what the light will do: "Jeweled Dusk, early evening. Light starts to fail in about 10 turns. Full dark in about 90 turns."
 - **Light.** When the light changes you hear how far you can see before darkness, and what lights the way: "Dark beyond 4 squares, lit by your torch", "Dim. You see about 38 squares" or "Full daylight". Going underground, total darkness and blindness are announced too. In the dark you also hear of lights further off, such as "Light in the dark, 9 east, 2 north, torch sconce".
 
 Press F4 at any time to hear the last thing again.
@@ -248,6 +249,7 @@ Under Options, Accessibility:
 - **Footstep and wall sounds**, on or off. F10 does the same.
 - **Announce creatures coming into view**: hostile ones, all, or none.
 - **Announce changes in light**, on or off.
+- **Announce the time of day**, on or off.
 
 Other options in the game that help:
 

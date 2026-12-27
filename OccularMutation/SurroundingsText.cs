@@ -64,6 +64,46 @@ namespace OccularMutation
             return Math.Max(0, 80 - (turnOfDay - 913));
         }
 
+        // The turn at which daylight is wide enough to be called full, the last turn before it shrinks, and nightfall.
+        private const int FirstLight = 251, FullDaylight = 293, DuskBegins = 913, Nightfall = 993;
+
+        // The game's names for the parts of the day, in plain words.
+        internal static string PlainTime(string period)
+        {
+            switch (period)
+            {
+                case "Beetle Moon Zenith": return "middle of the night";
+                case "Waning Beetle Moon": return "late night";
+                case "The Shallows": return "just before dawn";
+                case "Harvest Dawn": return "early morning";
+                case "Waxing Salt Sun": return "mid-morning";
+                case "High Salt Sun": return "midday";
+                case "Waning Salt Sun": return "early afternoon";
+                case "Hindsun": return "mid-afternoon";
+                case "Jeweled Dusk": return "early evening";
+                case "Waxing Beetle Moon": return "night";
+                default: return null;
+            }
+        }
+
+        internal static string Period(string period)
+        {
+            string plain = PlainTime(period);
+            return plain == null ? period : period + ", " + plain;
+        }
+
+        // What daylight is about to do outdoors, or null while nothing changes soon.
+        internal static string Forecast(int turnOfDay)
+        {
+            if (turnOfDay > 150 && turnOfDay < FirstLight) return "First light " + In(FirstLight - turnOfDay);
+            if (turnOfDay >= FirstLight && turnOfDay < FullDaylight) return "Full daylight " + In(FullDaylight - turnOfDay);
+            if (turnOfDay > 900 && turnOfDay < DuskBegins)
+                return "Light starts to fail " + In(DuskBegins - turnOfDay) + ". Full dark " + In(Nightfall - turnOfDay);
+            return turnOfDay >= DuskBegins && turnOfDay < Nightfall ? "Full dark " + In(Nightfall - turnOfDay) : null;
+        }
+
+        private static string In(int turns) => turns < 5 ? "in a few turns" : "in about " + Math.Max(10, (turns + 5) / 10 * 10) + " turns";
+
         // What has been mentioned. A thing is mentioned again only after it has been out of range for a while.
         internal sealed class Memory
         {

@@ -16,7 +16,10 @@ namespace OccularMutation
     [HasModSensitiveStaticCache]
     internal static class SurroundingsSpeech
     {
+        internal const string TimeOption = "OptionOccularMutationTime";
         private static bool registered, due;
+        private static string lastPeriod;
+        private static bool lastWorld;
         private static Zone lastZone;
         private static GameObject lastPlayer;
         private static readonly SurroundingsText.Memory memory = new SurroundingsText.Memory();
@@ -35,6 +38,8 @@ namespace OccularMutation
             due = false;
             lastZone = null;
             lastPlayer = null;
+            lastPeriod = null;
+            lastWorld = false;
             memory.Clear();
             LightSpeech.Reset();
         }
@@ -71,7 +76,28 @@ namespace OccularMutation
             // The world map is always drawn in full, so coming down from it starts afresh.
             if (zone.IsWorldMap() || !Options.GetOptionBool(LightSpeech.LightOption)) LightSpeech.Reset();
             else LightSpeech.Changes(cell, player, memory, turn, lines);
+            ReadTime(zone, lines);
+            lastWorld = zone.IsWorldMap();
             Say(SurroundingsText.Sentences(lines), player);
+        }
+
+        // Each new part of the day, and the plain word for it when the player arrives in a place.
+        // Qud logs the name itself on arrival, and underground the time of day changes nothing.
+        private static void ReadTime(Zone zone, List<string> lines)
+        {
+            bool world = zone.IsWorldMap();
+            // The last period stays as it was underground, so that a new one is announced on the way out.
+            if (!world && !zone.IsOutside()) return;
+            string period = Calendar.GetTime();
+            bool arrived = lastPeriod == null || (lastWorld && !world);
+            bool changed = !arrived && period != lastPeriod;
+            lastPeriod = period;
+            if (!Options.GetOptionBool(TimeOption)) return;
+            if (arrived && !world) lines.Add(SurroundingsText.PlainTime(period));
+            if (changed) lines.Add(SurroundingsText.Period(period));
+            if (world || (!arrived && !changed)) return;
+            string forecast = SurroundingsText.Forecast(LightSpeech.TurnOfDay);
+            if (!lines.Contains(forecast)) lines.Add(forecast);
         }
 
         private static void Say(string text, GameObject player)

@@ -3,4 +3,5 @@
   <option ID="OptionOccularMutationMovementSounds" DisplayText="Footstep and wall sounds" Category="Accessibility" Type="Checkbox" Default="Yes"/>
   <option ID="OptionOccularMutationSightings" DisplayText="Announce creatures coming into view" Category="Accessibility" Type="Combo" Values="Hostile,All,Off" Default="Hostile"/>
   <option ID="OptionOccularMutationLight" DisplayText="Announce changes in light" Category="Accessibility" Type="Checkbox" Default="Yes"/>
+  <option ID="OptionOccularMutationTime" DisplayText="Announce the time of day" Category="Accessibility" Type="Checkbox" Default="Yes"/>
 </options>

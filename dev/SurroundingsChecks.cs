@@ -24,6 +24,7 @@ internal static class SurroundingsChecks
     {
         Sentences();
         Light();
+        Time();
         Memory();
         Console.WriteLine(failed == 0 ? "All checks passed." : failed + " failed.");
         return failed == 0 ? 0 : 1;
@@ -70,6 +71,26 @@ internal static class SurroundingsChecks
         Same("daylight", "Full daylight", SurroundingsText.LightLine(Band.Full, -1, true, null));
         Same("a small space", "Lit as far as the walls by your torch", SurroundingsText.LightLine(Band.Near, -1, false, "your torch"));
         Same("lamps", "Well lit", SurroundingsText.LightLine(Band.Full, -1, false, null));
+    }
+
+    // The periods as Qud's Calendar.GetTime names them, by the turn they start.
+    private static readonly SortedList<int, string> periods = new SortedList<int, string>
+    {
+        { 0, "Beetle Moon Zenith" }, { 26, "Waning Beetle Moon" }, { 151, "The Shallows" }, { 301, "Harvest Dawn" }, { 451, "Waxing Salt Sun" },
+        { 576, "High Salt Sun" }, { 626, "Waning Salt Sun" }, { 751, "Hindsun" }, { 901, "Jeweled Dusk" }, { 1051, "Waxing Beetle Moon" }, { 1176, "Beetle Moon Zenith" }
+    };
+
+    private static void Time()
+    {
+        foreach (var period in periods) Check(period.Value + " has a plain name", SurroundingsText.PlainTime(period.Value) != null);
+        Same("a period reads both names", "Hindsun, mid-afternoon", SurroundingsText.Period("Hindsun"));
+        Same("an unknown period reads its own name", "Zero Hour", SurroundingsText.Period("Zero Hour"));
+        Same("before dawn", "First light in about 100 turns", SurroundingsText.Forecast(151));
+        Same("dawn", "Full daylight in about 40 turns", SurroundingsText.Forecast(251));
+        Same("dusk begins", "Light starts to fail in about 10 turns. Full dark in about 90 turns", SurroundingsText.Forecast(901));
+        Same("dusk", "Full dark in about 40 turns", SurroundingsText.Forecast(955));
+        Same("the end of dusk", "Full dark in a few turns", SurroundingsText.Forecast(990));
+        foreach (int turn in new[] { 0, 150, 301, 600, 900, 993, 1199 }) Same("no forecast at turn " + turn, null, SurroundingsText.Forecast(turn));
     }
 
     private static void Memory()
