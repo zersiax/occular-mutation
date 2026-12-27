@@ -62,9 +62,11 @@ namespace OccularMutation
             }
             string by = source == null ? "" : ", lit by " + source;
             if (reach < 0) return "Lit as far as the walls" + (source == null ? "" : " by " + source);
-            string squares = reach + (reach == 1 ? " square" : " squares");
+            string squares = Squares(reach);
             return band == Band.Dim ? "Dim. You see about " + squares + by : "Dark beyond " + squares + by;
         }
+
+        internal static string Squares(int count) => count + (count == 1 ? " square" : " squares");
 
         // Qud's daylight is a circle around the player that grows by a square each turn after dawn and shrinks again at dusk.
         internal static int DaylightReach(int turnOfDay)

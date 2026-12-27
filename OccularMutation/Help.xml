@@ -17,6 +17,8 @@ Occular Mutation speaks the game through your screen reader. These keys work whi
 ~OccularMutationStatus reads the location, health, effects, level, weight, money, temperature and time.
 ~OccularMutationSurroundings reads the eight adjacent squares.
 ~OccularMutationScan reads how far each of the eight directions is open, and what ends it.
+~OccularMutationDescribe describes this place: its shape, the ground, what is around you and the light.
+~OccularMutationLight reads the time of day, how far you can see and what lights the way.
 ~OccularMutationCreatures names your target and the creatures within eight squares.
 
 {{W|Speech and sound}}

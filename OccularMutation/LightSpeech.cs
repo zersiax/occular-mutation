@@ -164,6 +164,24 @@ namespace OccularMutation
             }
         }
 
+        // The light and the time, whether or not they changed.
+        internal static string Describe(Cell cell, GameObject player)
+        {
+            string period = SurroundingsText.Period(Calendar.GetTime());
+            if (cell.ParentZone.IsWorldMap()) return SurroundingsText.Sentences(period);
+            var now = Measure(cell, player);
+            var lines = new List<string> { period, now.Underground ? "Underground, no daylight" : now.Outside ? "Outdoors" : "Indoors",
+                SurroundingsText.LightLine(now.Band, now.Reach, now.Daylight > 0, now.Source) };
+            if (now.Outside) lines.Add(SurroundingsText.Forecast(TurnOfDay));
+            var equipped = player.GetEquippedObjects();
+            if (equipped != null)
+                foreach (var obj in equipped)
+                    foreach (var part in obj.PartsList)
+                        if (part is ILightSource source && !source.IsDarkvision())
+                            lines.Add("Your " + Named(obj) + (source.IsActive() ? " is lit and reaches " + SurroundingsText.Squares(source.GetRadius()) : " is not lit"));
+            return SurroundingsText.Sentences(lines);
+        }
+
         // What changed about the light since the last call.
         internal static void Changes(Cell cell, GameObject player, SurroundingsText.Memory memory, long turn, List<string> lines)
         {

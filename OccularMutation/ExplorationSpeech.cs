@@ -37,7 +37,8 @@ namespace OccularMutation
                 return;
             }
             string command = Down("OccularMutationStatus") ? "status" : Down("OccularMutationSurroundings") ? "adjacent"
-                : Down("OccularMutationScan") ? "scan" : Down("OccularMutationCreatures") ? "creatures" : null;
+                : Down("OccularMutationScan") ? "scan" : Down("OccularMutationCreatures") ? "creatures"
+                : Down("OccularMutationDescribe") ? "describe" : Down("OccularMutationLight") ? "light" : null;
             if (command == null) return;
             string vitals = null, details = null;
             if (command == "status")
@@ -52,7 +53,9 @@ namespace OccularMutation
                 var cell = The.PlayerCell;
                 if (cell?.ParentZone == null || manager.CurrentGameView != Options.StageViewID) return;
                 string text = command == "status" ? Join(Location(cell), vitals, Effects(The.Player), details)
-                    : command == "adjacent" ? Adjacent(cell) : command == "scan" ? Scan(cell) : Creatures(cell);
+                    : command == "adjacent" ? Adjacent(cell) : command == "scan" ? Scan(cell)
+                    : command == "describe" ? SurroundingsSpeech.Describe(cell, The.Player) : command == "light" ? LightSpeech.Describe(cell, The.Player)
+                    : Creatures(cell);
                 manager.uiQueue.queueTask(() =>
                 {
                     if (manager.CurrentGameView == Options.StageViewID) SpeechWish.Announce(text, true);

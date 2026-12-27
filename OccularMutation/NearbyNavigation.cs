@@ -104,7 +104,8 @@ namespace OccularMutation
         internal static class ReadOnlyCommands
         {
             private static readonly HashSet<string> allowed = new HashSet<string>(SpeechOnlyCommands)
-                { "OccularMutationStatus", "OccularMutationSurroundings", "OccularMutationScan", "OccularMutationCreatures", "OccularMutationToggleSounds", "OccularMutationDetail" };
+                { "OccularMutationStatus", "OccularMutationSurroundings", "OccularMutationScan", "OccularMutationCreatures", "OccularMutationToggleSounds", "OccularMutationDetail",
+                    "OccularMutationDescribe", "OccularMutationLight" };
             private static readonly System.Reflection.FieldInfo instance = AccessTools.Field(typeof(TutorialManager), "instance");
             private static readonly System.Reflection.FieldInfo showingPopup = AccessTools.Field(typeof(TutorialManager), "ShowingPopup");
 

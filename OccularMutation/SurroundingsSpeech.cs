@@ -136,6 +136,34 @@ namespace OccularMutation
             Say(SurroundingsText.Sentences(lines), player, important);
         }
 
+        // Everything about this place, whether or not it was announced before.
+        internal static string Describe(Cell cell, GameObject player)
+        {
+            if (cell.ParentZone.IsWorldMap()) return ExplorationSpeech.Location(cell);
+            var lines = new List<string>();
+            DescribePlace(cell, player, Detail.Full, int.MaxValue, lines);
+            var light = LightSpeech.Measure(cell, player);
+            lines.Add(SurroundingsText.LightLine(light.Band, light.Reach, light.Daylight > 0, light.Source));
+            return SurroundingsText.Sentences(lines);
+        }
+
+        // The shape, the ground and the nearest things. Returns what was named.
+        private static List<object> DescribePlace(Cell cell, GameObject player, Detail detail, int limit, List<string> lines)
+        {
+            var here = SpaceAt(cell);
+            lines.Add(here.Text);
+            if (here.Openings.Count > 0) lines.Add("Opening, " + string.Join(" and ", here.Openings));
+            GroundSpeech.Describe(cell, player, lines);
+            var keys = new List<object>();
+            var things = SurroundingsText.Mentions(ThingSpeech.Sights(cell, player, detail, 0, 0, allWater: true), detail, new SurroundingsText.Memory(), 0);
+            for (int i = 0; i < things.Count && i < limit; i++)
+            {
+                lines.Add(things[i].Text);
+                keys.AddRange(things[i].Keys);
+            }
+            return keys;
+        }
+
         // Returns whether there was anything to say.
         private static bool ReadSpace(Cell cell, List<string> lines)
         {

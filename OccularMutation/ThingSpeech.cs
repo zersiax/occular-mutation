@@ -17,7 +17,7 @@ namespace OccularMutation
         // The part of the ranking that depends only on the kind of object.
         private static readonly Dictionary<string, Rank?> kinds = new Dictionary<string, Rank?>();
 
-        internal static List<Sight> Sights(Cell from, GameObject player, SurroundingsText.Detail detail, int towardsX, int towardsY)
+        internal static List<Sight> Sights(Cell from, GameObject player, SurroundingsText.Detail detail, int towardsX, int towardsY, bool allWater = false)
         {
             var sights = new List<Sight>();
             var zone = from.ParentZone;
@@ -26,7 +26,8 @@ namespace OccularMutation
             {
                 var cell = zone.GetCell(x, y);
                 if (cell == null || cell == from || !cell.IsExplored()) continue;
-                bool ahead = (x - from.X) * towardsX + (y - from.Y) * towardsY > 0;
+                // Deep water matters while walking towards it, or when the player asks.
+                bool ahead = allWater || (x - from.X) * towardsX + (y - from.Y) * towardsY > 0;
                 foreach (var obj in cell.Objects)
                 {
                     if (obj == player || obj.Render == null || !obj.Render.Visible || obj.IsCreature) continue;

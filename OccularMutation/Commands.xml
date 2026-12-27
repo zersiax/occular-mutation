@@ -37,6 +37,12 @@
   <command ID="OccularMutationScan" DisplayText="Read open distance in eight directions" Category="Accessibility" Layer="Adventure">
     <keyboardBind Modifier="shift" Key="F7"/>
   </command>
+  <command ID="OccularMutationDescribe" DisplayText="Describe this place" Category="Accessibility" Layer="Adventure">
+    <keyboardBind Modifier="ctrl" Key="F7"/>
+  </command>
+  <command ID="OccularMutationLight" DisplayText="Read light and time" Category="Accessibility" Layer="Adventure">
+    <keyboardBind Modifier="shift" Key="F6"/>
+  </command>
   <command ID="OccularMutationCreatures" DisplayText="Read target and nearby creatures" Category="Accessibility" Layer="Adventure">
     <keyboardBind Key="F8"/>
   </command>

@@ -61,6 +61,18 @@ namespace OccularMutation
             return next != null && next.IsExplored() && (Floor(next) == name || next.HasObjectWithPart("Door"));
         }, cell.X, cell.Y);
 
+        private static string Line(string name, SurroundingsText.Path trace) => name + (trace?.Runs == null ? "" : ", " + trace.Runs);
+
+        // The ground here, whether or not it changed.
+        internal static void Describe(Cell cell, GameObject player, List<string> lines)
+        {
+            string water = Water(cell, player), name = water ?? Floor(cell);
+            if (name == null) return;
+            var trace = water == null && IsPath(name) ? Trace(cell, name) : null;
+            lines.Add(Line(name, trace));
+            if (trace != null) lines.Add(SurroundingsText.PathBranches(trace));
+        }
+
         internal static void Changes(Cell cell, GameObject player, long turn, List<string> lines)
         {
             string water = Water(cell, player);
@@ -76,7 +88,7 @@ namespace OccularMutation
                 pending = state;
                 if (sure)
                 {
-                    if (name != null) lines.Add(SurroundingsText.Sentences(name + (trace?.Runs == null ? "" : ", " + trace.Runs)));
+                    if (name != null) lines.Add(Line(name, trace));
                     else if (currentPath) lines.Add("Off the path");
                     current = name;
                     runs = trace?.Runs;
