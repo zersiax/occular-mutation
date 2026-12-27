@@ -77,6 +77,7 @@ namespace OccularMutation
             var cell = player?.CurrentCell;
             var messages = MessageLogSpeech.TakeRecent();
             if (cell?.ParentZone == null) return;
+            SurroundingsSpeech.Due();
             bool newPlayer = player != lastPlayer;
             bool newZone = newPlayer || cell.ParentZone != lastZone;
             bool moved = !newZone && (cell.X != lastX || cell.Y != lastY);

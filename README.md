@@ -155,7 +155,7 @@ These keys are listed under Accessibility in the game's Key Bindings, where you 
 | F4 | Repeat: reads the tutorial instruction, the open popup, the selected menu row with its details, or else the last thing said. |
 | F6 | Your location and status: the zone, your column and row, health, effects, food and water, level and experience, carried weight, money, temperature and time of day. |
 | F7 | The eight squares around you, clockwise from north. |
-| Shift+F7 | How far you can go in each of the eight directions, and what stops you: a wall, a creature, the zone edge or unseen ground. |
+| Shift+F7 | How far you can go in each of the eight directions, and what stops you: a wall, a creature, the zone edge, darkness or ground out of sight. |
 | F8 | Your current target and its wounds, then the creatures within eight squares, nearest first, with where they are, how hurt they are and how they feel about you. |
 | F10 | Turn footstep and wall sounds on or off. |
 
@@ -176,7 +176,7 @@ When you've chosen a target:
 
 The **map notes** category lists places from your journal within three zones, with their distance in zones. Reach them through the world map.
 
-To understand the space around you, **F7** reads the eight squares next to you, and **Shift+F7** reads how far each direction stays open. **F6** gives your column and row. Columns and rows count from 1 in the northwest corner, so column 1 is the west edge and row 1 the north edge.
+To understand the space around you, **F7** reads the eight squares next to you, and **Shift+F7** reads how far each direction stays open. A square called "dark" has nothing lighting it; "out of sight" means something is in the way. **F6** gives your column and row. Columns and rows count from 1 in the northwest corner, so column 1 is the west edge and row 1 the north edge.
 
 The game's own **numpad 0** autoexplore is very useful too: it walks around the zone and stops when it finds something.
 
@@ -188,6 +188,7 @@ The game's own **numpad 0** autoexplore is very useful too: it walks around the 
 - **Messages.** Everything the game writes in its message log is read as it appears.
 - **Your health.** You hear a warning when your health drops to half and again at a quarter. New and ended status effects, such as being on fire or stuck, are announced too.
 - **New zones.** Entering a zone announces where you are.
+- **Light.** When the light changes you hear how far you can see before darkness, and what lights the way: "Dark beyond 4 squares, lit by your torch", "Dim. You see about 38 squares" or "Full daylight". Going underground, total darkness and blindness are announced too. In the dark you also hear of lights further off, such as "Light in the dark, 9 east, 2 north, torch sconce".
 
 Press F4 at any time to hear the last thing again.
 
@@ -246,6 +247,7 @@ Under Options, Accessibility:
 
 - **Footstep and wall sounds**, on or off. F10 does the same.
 - **Announce creatures coming into view**: hostile ones, all, or none.
+- **Announce changes in light**, on or off.
 
 Other options in the game that help:
 

@@ -111,9 +111,17 @@ namespace OccularMutation
         internal static string TileName(Cell cell, bool requireSight)
         {
             if (cell == null) return "zone edge";
-            if (requireSight && (!cell.IsVisible() || !cell.IsLit())) return "out of sight";
+            if (requireSight && (!cell.IsVisible() || !cell.IsLit())) return Unseen(cell);
             var shown = cell.GetHighestRenderLayerObject(obj => (!requireSight || obj.IsVisible()) && obj.HasPart("Description") && !obj.IsPlayer());
             return shown == null ? "clear" : Clean(shown.DisplayName);
+        }
+
+        // Why a square can't be seen: nothing lights it, or something is in the way.
+        private static string Unseen(Cell cell)
+        {
+            var from = The.PlayerCell;
+            return from != null && from.ParentZone == cell.ParentZone && !cell.IsLit() &&
+                cell.ParentZone.CalculateLOS(from, cell.X, cell.Y) ? "dark" : "out of sight";
         }
 
         private static string Adjacent(Cell cell)
@@ -140,7 +148,7 @@ namespace OccularMutation
                     if (next == null) break;
                     if (!next.IsVisible() || !next.IsLit())
                     {
-                        end = next.IsExplored() && next.IsSolidFor(player) ? Solid(next, player, false) : "out of sight";
+                        end = next.IsExplored() && next.IsSolidFor(player) ? Solid(next, player, false) : Unseen(next);
                         break;
                     }
                     var creature = next.GetCombatTarget(player, IgnoreFlight: true, AllowInanimate: false);
